@@ -60,7 +60,7 @@
     "@portfolio/prettier-config": "workspace:*",
     "@portfolio/tsconfig": "workspace:*",
     "@types/node": "catalog:node",
-    "@typescript/native-preview": "catalog:tsgo",
+    "tsrs": "catalog:tsrs",
     "dotenv-expand": "catalog:dotenv",
     "eslint": "catalog:eslint",
     "jiti": "catalog:jiti",

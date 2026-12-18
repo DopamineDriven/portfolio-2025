@@ -53,7 +53,7 @@ export default function CapturedPieces({
           className={cn(
             "h-5 w-5",
             colorToShow === "Black" && piece === "p"
-              ? "[&_path]:stroke-gray-400/100 [&_path]:[stroke-width:0.5px]"
+              ? "[&_path]:stroke-gray-400 [&_path]:stroke-[0.5px]"
               : ""
           )}
         />

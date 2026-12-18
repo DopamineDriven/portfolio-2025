@@ -2,15 +2,15 @@
 
 import type { Move } from "chess.js";
 import type { LucideProps } from "lucide-react";
-import type { FC, ForwardRefExoticComponent, RefAttributes } from "react";
+import type { ForwardRefExoticComponent, RefAttributes } from "react";
 import type { RowComponentProps } from "react-window";
 import { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, History, Info } from "lucide-react";
-import { List, useListRef } from "react-window";
-import { useChessWebSocketContext } from "@/contexts/chess-websocket-context";
 import { useGame } from "@/contexts/game-context";
 import { cn } from "@/lib/utils";
 import { Button } from "@/ui/atoms/button";
+import PositionAnalysis from "@/ui/position-analysis";
+import { ChevronLeft, ChevronRight, History, Info } from "lucide-react";
+import { List, useListRef } from "react-window";
 
 const ITEM_SIZE = 36; // Height of each move item in pixels
 
@@ -76,34 +76,6 @@ const MoveItem = ({
   );
 };
 
-const AnalysisPanel: FC = () => {
-  const { chessApiEvaluation, isConnected } = useChessWebSocketContext();
-
-  return (
-    <div className="h-full p-4 text-white">
-      <div className="space-y-4">
-        {chessApiEvaluation ? (
-          <>
-            <p>{chessApiEvaluation.text}</p>
-            {chessApiEvaluation.continuationArr && (
-              <div className="mt-2">
-                <h4 className="font-semibold">Suggested continuation:</h4>
-                <p>{chessApiEvaluation.continuationArr.join(", ")}</p>
-              </div>
-            )}
-          </>
-        ) : (
-          <p>
-            {isConnected
-              ? "Waiting for evaluation..."
-              : "Connecting to analysis server..."}
-          </p>
-        )}
-      </div>
-    </div>
-  );
-};
-
 export default function MoveHistory() {
   const {
     moveHistory,
@@ -140,12 +112,13 @@ export default function MoveHistory() {
     <div
       className={cn(
         isExpanded ? "w-64" : "w-12",
-        `fixed right-0 top-0 z-40 h-full bg-gray-700 transition-all duration-300 ease-in-out`
+        `fixed top-0 right-0 z-40 h-full bg-gray-700 transition-all duration-300 ease-in-out`
       )}>
       <Button
         variant="ghost"
         size="icon"
-        className="absolute -left-4 top-1/2 -translate-y-1/2 transform rounded-l-md bg-gray-700 text-white"
+        className="absolute top-1/2 -left-4 -translate-y-1/2 transform rounded-l-md bg-gray-700 text-white"
+        aria-label={isExpanded ? "Close move history" : "Open move history"}
         onClick={() => setIsExpanded(!isExpanded)}>
         {isExpanded ? <ChevronRight /> : <Info />}
       </Button>
@@ -212,7 +185,11 @@ export default function MoveHistory() {
             </div>
           )}
 
-          {activeTab === "analysis" && <AnalysisPanel />}
+          {activeTab === "analysis" && (
+            <div className="h-full p-4 text-white">
+              <PositionAnalysis />
+            </div>
+          )}
         </div>
       )}
     </div>

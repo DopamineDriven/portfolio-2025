@@ -1,11 +1,7 @@
 import { join, relative } from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
-// This config is loaded as a native ES module (apps/web is `type: module`), so
-// `import.meta.dirname` — not `__dirname` — resolves to apps/web. The Next dev
-// server must be started through the root turbo script (never `next dev` from
-// inside apps/web — that corrupts the turbo cache), so the webServer runs
-// `pnpm run:web` with its cwd set to the monorepo root.
+// Start the chess app through Turbo so predev prepares the workers.
 const appDir = import.meta.dirname;
 const repoRoot = join(appDir, "..", "..");
 const baseURL = "http://localhost:3010";
@@ -32,13 +28,16 @@ export default defineConfig({
       // Drive the full Chromium binary (new headless) instead of the
       // lightweight chrome-headless-shell, which was the source of the
       // browser-launch / headless instability we hit.
-      use: { ...devices["Desktop Chrome"], channel: "chromium" }
+      use: {
+        ...devices["Desktop Chrome"],
+        channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL ?? "chromium"
+      }
     }
   ],
   webServer: [
     {
-      name: "web",
-      command: "pnpm run:web",
+      name: "chess-v2",
+      command: "pnpm run:chess-v2",
       cwd: repoRoot,
       url: baseURL,
       reuseExistingServer: !isCI,

@@ -2,7 +2,7 @@
   "name": "@portfolio/root",
   "license": "MIT",
   "private": true,
-  "packageManager": "pnpm@11.17.0+sha512.cca3cea332ad254bb84145f966d19f4879615210346fc92c79a047f23a0d7b3cca3c3792f0076ba1f1831d277efbcf0a9119b31a9a60eca7fb3d6231f331ef72",
+  "packageManager": "pnpm@12.29.0+sha512.deae9ae2928a517c74b622f46829a861265c024d8a26f0900d551a894f026951b8c3a8bfa09cccda152d354adae29fdea33667f67ad6b19c079450a5239a2871",
   "scripts": {
     "build:chess-v2": "turbo build --filter=@portfolio/chess-v2",
     "build:eslint": "turbo build --filter=@portfolio/eslint-config",
@@ -45,7 +45,7 @@
     "@changesets/cli": "catalog:utils",
     "@portfolio/prettier-config": "workspace:*",
     "@types/node": "catalog:node",
-    "@typescript/native-preview": "catalog:tsgo",
+    "tsrs": "catalog:tsrs",
     "dotenv": "catalog:dotenv",
     "husky": "catalog:utils",
     "jiti": "catalog:jiti",

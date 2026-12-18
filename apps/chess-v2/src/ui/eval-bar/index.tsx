@@ -1,32 +1,30 @@
 "use client";
 
 import type { ChessColor } from "@/utils/chess-types";
+import type { PositionEvaluation } from "@/utils/stockfish-analysis";
 import { toChessGroundColorHelper } from "@/lib/color-helper";
 import { cn } from "@/lib/utils";
 import { CustomCursor } from "@/ui/atoms/cursor";
 import { scoreToPercent } from "@/utils/score-to-percent";
-import { ChessApiMessage } from "@/utils/websocket";
-
 
 export function EvalBar({
   playerColor,
-  evalScore,
-  isMobile,
-  evaluation: _evaluation
+  evaluation,
+  isMobile
 }: {
   playerColor: ChessColor;
-  evalScore: number;
+  evaluation?: PositionEvaluation;
   isMobile: boolean;
-  evaluation: ChessApiMessage | null;
 }) {
   const chessGroundColor = toChessGroundColorHelper(playerColor);
-  const toPercent = scoreToPercent(evalScore);
+  const toPercent = scoreToPercent(evaluation?.advantage ?? 0);
+  const label = evaluation?.label ?? "Analyzing position…";
 
   return (
-    <CustomCursor tooltipContent={<p>{`${evalScore}`}</p>}>
+    <CustomCursor tooltipContent={<p>{label}</p>}>
       <div
         className={cn(
-          "mb-1 h-2! w-[min(80dvh,100dvw)]! sm:mb-0 sm:mr-1 sm:h-[min(80dvh,95dvw)]! sm:w-10!",
+          "mb-1 h-2! w-[min(80dvh,100dvw)]! sm:mr-1 sm:mb-0 sm:h-[min(80dvh,95dvw)]! sm:w-10!",
           !isMobile && chessGroundColor === "black"
             ? "rotate-180"
             : isMobile && chessGroundColor === "white"
@@ -34,12 +32,14 @@ export function EvalBar({
               : ""
         )}>
         <div
+          role="img"
+          aria-label={`Position evaluation ${label}`}
           className={cn(
             "relative h-2 w-full overflow-hidden bg-black sm:h-full sm:w-10"
           )}>
           <div
             className={cn(
-              "absolute bottom-0 left-0 h-2 w-full overflow-hidden bg-white transition-transform duration-500 motion-ease-in-out-quad sm:h-full sm:w-10"
+              "motion-ease-in-out-quad absolute bottom-0 left-0 h-2 w-full overflow-hidden bg-white transition-transform duration-500 sm:h-full sm:w-10"
             )}
             style={{
               transform: isMobile
@@ -72,7 +72,6 @@ export function EvalBar({
 //   <li>{`position evaluation: ${evalScore} (centipawns)`}</li>
 // </ul>
 // </div>
-
 
 /* <span
           className={cn(

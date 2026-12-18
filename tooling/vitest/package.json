@@ -50,7 +50,7 @@
     "@portfolio/eslint-config": "workspace:*",
     "@portfolio/prettier-config": "workspace:*",
     "@portfolio/tsconfig": "workspace:*",
-    "@typescript/native-preview": "catalog:tsgo",
+    "tsrs": "catalog:tsrs",
     "@types/node": "catalog:node",
     "eslint": "catalog:eslint",
     "glob": "catalog:glob",
