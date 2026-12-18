@@ -1,93 +1,67 @@
 "use client";
 
 import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  ReferenceLine,
-  ResponsiveContainer,
-  XAxis,
-  YAxis
-} from "recharts";
-import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent
 } from "@/ui/atoms/chart";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ReferenceLine,
+  XAxis,
+  YAxis
+} from "recharts";
 
 export function AdvantageChartTwo({
-  data,
-  height: _height = 300
+  data
 }: {
   data: {
     moveNumber: number;
     advantage: number;
+    label: string;
   }[];
-  height?: number;
 }) {
-  // Transform data for the chart
-  const chartData = data.map(d => {
-    let adv = d.advantage;
-    if (adv > 10) adv = 10;
-    if (adv < -10) adv = -10;
-    return {
-      moveNumber: d.moveNumber,
-      advantage: adv
-    };
-  });
+  const chartData = data.map(({ moveNumber, advantage, label }) => ({
+    moveNumber:
+      moveNumber === 0
+        ? "Start"
+        : `Move ${Math.ceil(moveNumber / 2)} · ${moveNumber % 2 ? "White" : "Black"}`,
+    advantage: Math.max(-10, Math.min(10, advantage)),
+    label
+  }));
 
   return (
     <ChartContainer
-      config={{
-        advantage: {
-          label: "advantage",
-          color: "#f5f5f5"
-        }
-      }}
-      className={`h-auto w-full overflow-hidden sm:max-h-[300px]`}>
-      <div className="mx-auto">
-        <ResponsiveContainer width={"99%"} aspect={1.8}>
-          <AreaChart
-            data={chartData}
-
-            margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
-            <defs>
-              <linearGradient id="adv" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#f5f5f5" stopOpacity={0.9} />
-                <stop offset="50%" stopColor="#808080" stopOpacity={0.6} />
-                <stop offset="100%" stopColor="#000000" stopOpacity={0.9} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid strokeDasharray="none" fill={"#000000"} />
-            <XAxis
-              dataKey="moveNumber"
-              tick={false}
-              strokeDasharray={"none"}
+      config={{ advantage: { label: "Advantage", color: "#f5f5f5" } }}
+      className="h-48 w-full">
+      <AreaChart
+        data={chartData}
+        margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
+        <CartesianGrid stroke="none" fill="#000" />
+        <XAxis dataKey="moveNumber" hide />
+        <YAxis domain={[-10, 10]} hide />
+        <ChartTooltip
+          content={
+            <ChartTooltipContent
+              formatter={(_value, _key, item) =>
+                (item.payload as { label: string }).label
+              }
             />
-            <YAxis
-              domain={[-10, 10]}
-              strokeDasharray={"none"}
-              tick={false}
-            />
-            <ChartTooltip content={<ChartTooltipContent />} />
-            <ReferenceLine
-              y={0}
-              stroke="#f5f5f5"
-              strokeDasharray={"none"}
-              strokeOpacity={0.3}
-              strokeWidth={1}
-            />
-            <Area
-              type="monotone"
-              dataKey="advantage"
-              stroke="#f5f5f5"
-              color="#f5f5f5"
-              fill="#f5f5f5"
-              baseValue={-10}
-            />
-          </AreaChart>
-        </ResponsiveContainer>
-      </div>
+          }
+        />
+        <Area
+          type="linear"
+          isAnimationActive={false}
+          dataKey="advantage"
+          stroke="#999"
+          fill="#f5f5f5"
+          fillOpacity={1}
+          baseValue={-10}
+        />
+        <ReferenceLine y={0} stroke="#808080" strokeDasharray="4 4" />
+      </AreaChart>
     </ChartContainer>
   );
 }

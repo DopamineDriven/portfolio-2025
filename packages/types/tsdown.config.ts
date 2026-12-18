@@ -1,6 +1,7 @@
 import { relative } from "node:path";
-import type { InlineConfig } from "tsdown";
+import type { UserConfig } from "tsdown";
 import { defineConfig } from "tsdown";
+
 
 export default defineConfig(
   options =>
@@ -8,18 +9,17 @@ export default defineConfig(
       ...options,
       entry: [
         "src/index.ts",
-        "src/utils.ts",
+        "src/utils.ts"
       ],
       cwd: process.cwd(),
-      target: ["node26"],
+      target: ["esnext"],
       fixedExtension: false,
-      dts: { tsgo: true },
-      watch: process.env.NODE_ENV === "development",
+      dts: true,
       format: ["esm"],
-      sourcemap: true,
+      sourcemap: false,
       tsconfig: relative(process.cwd(), "tsconfig.json"),
       clean: true,
       outDir: "dist",
       unbundle: true
-    }) satisfies InlineConfig
+    }) satisfies UserConfig
 );

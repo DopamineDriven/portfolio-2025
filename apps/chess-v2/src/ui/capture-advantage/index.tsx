@@ -41,7 +41,7 @@ export default function ChartCapture() {
           <CardTitle>Chess Game Advantage Chart</CardTitle>
         </CardHeader>
         <CardContent>
-          <div ref={chartRef} className="max-h-[300px] w-full bg-black p-4">
+          <div ref={chartRef} className="max-h-75 w-full bg-black p-4">
             <ResponsiveContainer width="99%" aspect={3}>
               <AreaChart
                 data={data}
@@ -90,7 +90,7 @@ export default function ChartCapture() {
                 className="h-auto w-full"
               />
             ) : (
-              <div className="flex h-[300px] w-full items-center justify-center bg-gray-200">
+              <div className="flex h-75 w-full items-center justify-center bg-gray-200">
                 <p>Loading chart image...</p>
               </div>
             )}

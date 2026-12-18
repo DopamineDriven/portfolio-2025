@@ -1,7 +1,5 @@
 "use client";
 
-import { Brain } from "lucide-react";
-import type { StockfishDifficulty } from "@/types/chess";
 import { useGame } from "@/contexts/game-context";
 import { cn } from "@/lib/utils";
 import { Button } from "@/ui/atoms/button";
@@ -11,9 +9,10 @@ import {
   DialogHeader,
   DialogTitle
 } from "@/ui/atoms/dialog";
+import { Brain } from "lucide-react";
 
 interface DifficultySelectionProps {
-  onSelectAction: (difficulty: StockfishDifficulty) => void;
+  onSelectAction: () => void;
   open: boolean;
   onOpenChangeAction: (open: boolean) => void;
   allowClose: boolean;
@@ -26,10 +25,6 @@ export default function DifficultySelection({
   allowClose
 }: DifficultySelectionProps) {
   const { difficulty, setDifficulty } = useGame();
-
-  const handleSelect = (selectedDifficulty: StockfishDifficulty) => {
-    setDifficulty(selectedDifficulty);
-  };
 
   return (
     <Dialog
@@ -49,7 +44,7 @@ export default function DifficultySelection({
         <div className="space-y-6">
           <div className="space-y-4">
             <button
-              onClick={() => handleSelect("expert")}
+              onClick={() => setDifficulty("expert")}
               className={cn(
                 "w-full rounded-lg p-4 text-left transition",
                 difficulty === "expert"
@@ -70,7 +65,7 @@ export default function DifficultySelection({
             </button>
 
             <button
-              onClick={() => handleSelect("intermediate")}
+              onClick={() => setDifficulty("intermediate")}
               className={cn(
                 "w-full rounded-lg p-4 text-left transition",
                 difficulty === "intermediate"
@@ -89,7 +84,7 @@ export default function DifficultySelection({
               </div>
             </button>
             <button
-              onClick={() => handleSelect("beginner")}
+              onClick={() => setDifficulty("beginner")}
               className={cn(
                 "w-full rounded-lg p-4 text-left transition",
                 difficulty === "beginner"
@@ -107,10 +102,7 @@ export default function DifficultySelection({
           </div>
 
           <Button
-            onClick={() => {
-              setDifficulty(difficulty);
-              onSelectAction(difficulty);
-            }}
+            onClick={onSelectAction}
             disabled={!difficulty}
             className={cn(
               "h-14 w-full text-xl font-bold",

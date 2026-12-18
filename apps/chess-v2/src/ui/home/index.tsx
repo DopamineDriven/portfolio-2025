@@ -1,35 +1,26 @@
 "use client";
 
-import { useCallback, useState } from "react";
-import type { StockfishDifficulty, StockfishMode } from "@/types/chess";
+import type { StockfishMode } from "@/types/chess";
 import type { ChessColor } from "@/utils/chess-types";
+import { useCallback, useState } from "react";
 import { useGame } from "@/contexts/game-context";
+import { StockfishAnalysisProvider } from "@/contexts/stockfish-analysis-context";
 import { Button } from "@/ui/atoms/button";
 import ChessboardBot from "@/ui/chessboard-bot";
 import DifficultySelection from "@/ui/difficulty-selection";
 import GameSettings from "@/ui/game-settings";
 
 export default function Home({ country = "US" }: { country?: string }) {
-  const {
-    setDifficulty,
-    setPlayerColor,
-    setMode,
-    setIsSoundEnabled,
-    playerColor
-  } = useGame();
+  const { setPlayerColor, setMode, setIsSoundEnabled } = useGame();
 
   const [showDifficultySelection, setShowDifficultySelection] = useState(true);
   const [showSettings, setShowSettings] = useState(false);
   const [gameStarted, setGameStarted] = useState(false);
 
-  const handleDifficultySelect = useCallback(
-    (newDifficulty: StockfishDifficulty) => {
-      setDifficulty(newDifficulty);
-      setShowDifficultySelection(false);
-      setShowSettings(true);
-    },
-    [setDifficulty]
-  );
+  const handleDifficultySelect = useCallback(() => {
+    setShowDifficultySelection(false);
+    setShowSettings(true);
+  }, []);
 
   const handleGameStart = useCallback(
     (settings: {
@@ -55,9 +46,7 @@ export default function Home({ country = "US" }: { country?: string }) {
   const handleNewGame = useCallback(() => {
     setShowDifficultySelection(true);
     setGameStarted(false);
-    setPlayerColor(playerColor);
-  }, [playerColor, setPlayerColor]);
-  //         "flex min-h-screen flex-col gap-4 bg-gray-800 px-0 text-white sm:flex-row sm:gap-8 sm:px-6"
+  }, []);
 
   return (
     <div
@@ -66,7 +55,9 @@ export default function Home({ country = "US" }: { country?: string }) {
       }>
       <div className="flex w-full flex-col items-center justify-center gap-2 sm:w-full">
         {gameStarted ? (
-          <ChessboardBot country={country} onRestart={handleNewGame} />
+          <StockfishAnalysisProvider>
+            <ChessboardBot country={country} onRestart={handleNewGame} />
+          </StockfishAnalysisProvider>
         ) : (
           <div className="flex h-[80vw] w-[80vw] items-center justify-center rounded-lg bg-gray-700 sm:h-[400px] sm:w-[400px]">
             <p className="text-gray-400">Game Settings</p>

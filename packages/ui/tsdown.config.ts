@@ -1,6 +1,7 @@
 import { relative } from "node:path";
-import type { UserConfig as Options } from "tsdown";
+import type { UserConfig } from "tsdown";
 import { defineConfig } from "tsdown";
+
 
 export default defineConfig(
   options =>
@@ -17,7 +18,7 @@ export default defineConfig(
         "!src/services/icon-workup.ts",
         "!src/services/postbuild.ts"
       ],
-      dts: { tsgo: true },
+      dts: true,
       external: ["react"],
       platform: "neutral",
       fixedExtension: false,
@@ -26,12 +27,14 @@ export default defineConfig(
       tsconfig: relative(process.cwd(), "tsconfig.json"),
       cwd: process.cwd(),
       clean: true,
+      sourcemap: false,
       outDir: "dist",
       unbundle: true,
       css: {
         fileName: "globals.css",
         inject: false,
         minify: false,
-        transformer: "postcss"      }
-    }) satisfies Options
+        transformer: "postcss"
+      }
+    }) satisfies UserConfig
 );

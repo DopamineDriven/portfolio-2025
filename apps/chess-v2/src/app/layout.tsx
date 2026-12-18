@@ -2,8 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import Script from "next/script";
-import { Analytics } from "@vercel/analytics/react";
-import { ChessWebSocketProvider } from "@/contexts/chess-websocket-context";
 import { GameProvider } from "@/contexts/game-context";
 import {
   BasisGrotesqueProBlack,
@@ -20,6 +18,7 @@ import {
 import { getSiteUrl } from "@/lib/site-url";
 import { cn } from "@/lib/utils";
 import * as gAnalytics from "@/utils/analytics";
+import { Analytics } from "@vercel/analytics/react";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
@@ -150,17 +149,13 @@ export default function RootLayout({
         inter.variable
       )}>
       <body className={inter.className}>
-        <ChessWebSocketProvider>
-          <GameProvider
-            initialColor="white"
-            initialDifficulty="beginner"
-            initialMode="friendly"
-            soundEnabled={true}>
-            <main className="font-basis-grotesque-pro-regular">
-              {children}
-            </main>
-          </GameProvider>
-        </ChessWebSocketProvider>
+        <GameProvider
+          initialColor="white"
+          initialDifficulty="beginner"
+          initialMode="friendly"
+          soundEnabled={true}>
+          <main className="font-basis-grotesque-pro-regular">{children}</main>
+        </GameProvider>
         <Analytics />
       </body>
       <Script

@@ -5,15 +5,14 @@ import type { Api } from "chessground/api";
 import type { Config } from "chessground/config";
 import type { Dests, Key } from "chessground/types";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Chess } from "chess.js";
-import { Chessground } from "chessground";
 import { useGame } from "@/contexts/game-context";
 import PromotionModal from "@/ui/promotion-modal";
+import { Chess } from "chess.js";
+import { Chessground } from "chessground";
 import "./base.css";
 import "./brown.css";
 import "./cburnett.css";
 import { cn } from "@/lib/utils";
-
 
 interface ChessboardProps {
   onSquareRightClickAction: (square: Square) => void;
@@ -36,15 +35,11 @@ export default function Chessboard({
     isPlayerTurn,
     lastMove,
     makeMove,
-    getMoveOptions,
     promotionSquare,
     handlePromotion,
     isNavigatingHistory
   } = useGame();
 
-  const [_optionSquares, setOptionSquares] = useState<
-    Record<string, React.CSSProperties>
-  >({});
   const apiRef = useRef<Api | null>(null);
   const boardRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -52,8 +47,7 @@ export default function Chessboard({
 
   const handleMove = useCallback(
     (from: Key, to: Key) => {
-      if (isNavigatingHistory) {
-        console.log("[Chessboard] Cannot make moves while navigating history");
+      if (!isPlayerTurn || isNavigatingHistory) {
         return;
       }
       const piece = game.get(from as Square);
@@ -68,7 +62,6 @@ export default function Chessboard({
       } else {
         makeMove({ from: from as Square, to: to as Square });
       }
-      setOptionSquares({});
       clearHighlightsAction();
     },
     [
@@ -76,17 +69,9 @@ export default function Chessboard({
       game,
       handlePromotion,
       clearHighlightsAction,
+      isPlayerTurn,
       isNavigatingHistory
     ]
-  );
-
-  const handleSquareClick = useCallback(
-    (square: Square) => {
-      if (!isPlayerTurn) return;
-      const options = getMoveOptions(square);
-      setOptionSquares(options);
-    },
-    [isPlayerTurn, getMoveOptions]
   );
 
   const getLegalMoves = useCallback((chess: InstanceType<typeof Chess>) => {
@@ -104,9 +89,6 @@ export default function Chessboard({
   }, []);
 
   useEffect(() => {
-    console.log(
-      `[Chessboard] Updating config, isNavigatingHistory: ${isNavigatingHistory}`
-    );
     const config = {
       fen: game.fen(),
       orientation: chessColorHelper(playerColor),
@@ -116,7 +98,7 @@ export default function Chessboard({
       turnColor: chessColorHelper(game.turn()),
       movable: {
         free: false,
-        color: isPlayerTurn ? chessColorHelper(playerColor) : "both",
+        color: chessColorHelper(playerColor),
         dests: getLegalMoves(game),
         showDests: true,
         events: {
@@ -141,29 +123,21 @@ export default function Chessboard({
       selectable: {
         enabled: true
       },
-      events: {
-        move: (orig, dest) => {
-          handleMove(orig as Square, dest as Square);
-        },
-        select: handleSquareClick as (key: Key) => void
-      },
       check: game.isCheck(),
       lastMove: lastMove as Key[],
-      viewOnly: isNavigatingHistory
+      viewOnly: isNavigatingHistory || !isPlayerTurn || game.isGameOver()
     } satisfies Config;
 
-    if (boardRef.current) {
-      if (apiRef.current) {
-        apiRef.current.destroy();
-      }
-      apiRef.current = Chessground(boardRef.current, config);
+    const board = boardRef.current;
+    if (board) {
+      apiRef.current = Chessground(board, config);
 
       // Apply custom styles
       if (customSquareStyles) {
         Object.entries(customSquareStyles).forEach(([square, style]) => {
-          const squareEl = boardRef.current!.querySelector(
+          const squareEl = board.querySelector<HTMLElement>(
             `[data-key="${square}"]`
-          )! as HTMLElement;
+          );
           if (squareEl) {
             Object.assign(squareEl.style, style);
           }
@@ -171,21 +145,22 @@ export default function Chessboard({
       }
 
       // Add right-click event listener
-      boardRef.current.addEventListener("contextmenu", e => {
+      const onContextMenu = (e: MouseEvent) => {
         e.preventDefault();
         const square = (e.target as HTMLElement).closest(".square");
         if (square) {
           const key = square.getAttribute("data-key") as Square;
           onSquareRightClickAction(key);
         }
-      });
-    }
+      };
+      board.addEventListener("contextmenu", onContextMenu);
 
-    return () => {
-      if (apiRef.current) {
-        apiRef.current.destroy();
-      }
-    };
+      return () => {
+        board.removeEventListener("contextmenu", onContextMenu);
+        apiRef.current?.destroy();
+        apiRef.current = null;
+      };
+    }
   }, [
     game,
     playerColor,
@@ -193,46 +168,12 @@ export default function Chessboard({
     lastMove,
     getLegalMoves,
     handleMove,
-    makeMove,
-    handleSquareClick,
     customSquareStyles,
     onSquareRightClickAction,
     chessColorHelper,
     customHighlights,
     isNavigatingHistory
   ]);
-
-  useEffect(() => {
-    if (apiRef.current) {
-      apiRef.current.set({
-        fen: game.fen(),
-        turnColor: chessColorHelper(game.turn()),
-        movable: {
-          color: isPlayerTurn ? chessColorHelper(playerColor) : "both",
-          dests: getLegalMoves(game)
-        },
-        check: game.isCheck(),
-        highlight: {
-          lastMove: true,
-          check: true,
-          custom: customHighlights ?? new Map<Key, string>()
-        }
-      });
-    }
-  }, [
-    game,
-    isPlayerTurn,
-    playerColor,
-    chessColorHelper,
-    getLegalMoves,
-    customHighlights
-  ]);
-
-  useEffect(() => {
-    if (promotionSquare) {
-      setPromotionModalOpen(true);
-    }
-  }, [promotionSquare]);
 
   const onPromotion = (piece: "q" | "r" | "b" | "n") => {
     if (promotionSquare) {
@@ -276,7 +217,6 @@ export default function Chessboard({
     </div>
   );
 }
-
 
 /*
 "use client";

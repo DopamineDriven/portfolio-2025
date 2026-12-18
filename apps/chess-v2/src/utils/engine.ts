@@ -1,87 +1,104 @@
+import type { Move } from "chess.js";
+import { Chess } from "chess.js";
+
+export interface SearchResult {
+  move: Move;
+  info: string;
+}
+
+export type SearchLimit = `depth ${number}` | `movetime ${number}`;
+
+interface Search {
+  fen: string;
+  limit: SearchLimit;
+  skill: number;
+  complete: (result: SearchResult) => void;
+}
+
+/** One UCI session. A stopped search still sends a final bestmove. */
 export class Engine {
-  private stockfish: Worker | null;
+  private readonly worker: Worker;
+  private readonly startupTimeout: ReturnType<typeof setTimeout>;
+  private ready = false;
+  private searching = false;
+  private pending: Search | null = null;
+  private active: Search | null = null;
+  private info = "";
 
-  constructor() {
-    this.stockfish =
-      typeof Worker !== "undefined" ? new Worker("/stockfish.js") : null;
-    // this.onMessage = this.onMessage.bind(this);
-
-    if (this.stockfish) {
-      this.sendMessage("uci");
-      this.sendMessage("isready");
-    }
+  constructor(url: string, onError: () => void) {
+    this.worker = new Worker(url);
+    this.startupTimeout = setTimeout(onError, 20000);
+    this.worker.onerror = onError;
+    this.worker.onmessageerror = onError;
+    this.worker.onmessage = ({ data }: MessageEvent<string>) => {
+      if (data === "uciok") {
+        this.worker.postMessage("setoption name UCI_LimitStrength value false");
+        this.worker.postMessage("ucinewgame");
+        this.worker.postMessage("isready");
+      } else if (data === "readyok") {
+        clearTimeout(this.startupTimeout);
+        this.ready = true;
+        this.startPending();
+      } else if (data.startsWith("info depth ") && data.includes(" pv ")) {
+        if (
+          data.includes(" score ") &&
+          !/\b(?:lower|upper)bound\b/.test(data)
+        ) {
+          this.info = data;
+        }
+      } else if (data.startsWith("bestmove ")) {
+        const search = this.active;
+        this.active = null;
+        this.searching = false;
+        if (search) {
+          try {
+            const [, uci] = data.split(" ");
+            if (!uci) throw new Error("Missing Stockfish move");
+            const move = new Chess(search.fen).move(uci);
+            search.complete({ move, info: this.info });
+          } catch (error) {
+            console.error("Invalid Stockfish result", error);
+            onError();
+          }
+        }
+        this.startPending();
+      }
+    };
+    this.worker.postMessage("uci");
   }
 
-  public onMessage(callback: (data: { bestMove: string }) => void) {
-    if (this.stockfish) {
-      this.stockfish.onmessage = (e: MessageEvent<string>) => {
-        const d = e.data;
-        const bestMove = d?.match(/bestmove\s+(\S+)/)?.[1];
-        callback({ bestMove: bestMove ?? "" });
-      };
-    }
+  private startPending() {
+    if (!this.ready || this.searching || !this.pending) return;
+    this.active = this.pending;
+    this.pending = null;
+    this.searching = true;
+    this.info = "";
+    const { skill, fen, limit } = this.active;
+    this.worker.postMessage(`setoption name Skill Level value ${skill}`);
+    this.worker.postMessage(`position fen ${fen}`);
+    this.worker.postMessage(`go ${limit}`);
   }
 
-  // "go infinite"
-  public evaluatePositionInfinite(
-    fen: string,
-    difficulty: number,
-    elo: number
-  ) {
-    // "position fen <fen>" gives Stockfish context on the current board configuration/position
-    this.sendMessage(`position fen ${fen}`);
-    this.sendMessage(`setoption name UCI_LimitStrength value true`);
-    this.sendMessage(`setoption name UCI_Elo value ${elo}`);
-    // set difficulty 0-20
-    this.sendMessage(`setoption name Skill Level value ${difficulty}`);
-    // let Stockfish search for best move endlessly until "stop" command is sent
-
-    this.sendMessage("go infinite");
+  search(request: Search) {
+    this.pending = request;
+    this.startPending();
+    return () => {
+      if (this.pending === request) this.pending = null;
+      if (this.active === request) {
+        // Wait for this search's bestmove before sending the next position.
+        this.active = null;
+        this.worker.postMessage("stop");
+      }
+    };
   }
 
-  // "go movetime"
-  public evaluatePositionMovetime(
-    fen: string,
-    elo: number,
-    difficulty: number,
-    movetime: number
-  ) {
-    // "position fen <fen>" gives Stockfish context on the current board configuration/position
-    this.sendMessage(`position fen ${fen}`);
-    this.sendMessage(`setoption name UCI_LimitStrength value true`);
-    this.sendMessage(`setoption name UCI_Elo value ${elo}`);
-    // set difficulty 0-20
-    this.sendMessage(`setoption name Skill Level value ${difficulty}`);
-
-    this.sendMessage(`go movetime ${movetime}`);
-  }
-
-  public skillLevel(difficulty: number) {
-    // set difficulty 0-20
-    this.sendMessage(`setoption name Skill Level value ${difficulty}`);
-  }
-
-  public evaluatePosition(fen: string, depth: number) {
-    if (this.stockfish) {
-      this.stockfish.postMessage(`position fen ${fen}`);
-      this.stockfish.postMessage(`go depth ${depth}`);
-    }
-  }
-  public newGame() {
-    this.sendMessage("ucinewgame");
-  }
-
-  public stop() {
-    this.sendMessage("stop");
-  }
-
-  public quit() {
-    this.sendMessage("quit");
-  }
-
-  public sendMessage(message: string) {
-    if (this.stockfish) {
-      this.stockfish.postMessage(message);
-    }
+  terminate() {
+    clearTimeout(this.startupTimeout);
+    this.pending = null;
+    this.active = null;
+    this.worker.onmessage = null;
+    this.worker.onerror = null;
+    this.worker.onmessageerror = null;
+    this.worker.terminate();
   }
 }

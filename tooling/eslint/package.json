@@ -73,7 +73,7 @@
   },
   "devDependencies": {
     "@portfolio/tsconfig": "workspace:*",
-    "@typescript/native-preview": "catalog:tsgo",
+    "tsrs": "catalog:tsrs",
     "@types/node": "catalog:node",
     "eslint": "catalog:eslint",
     "prettier": "catalog:prettier",

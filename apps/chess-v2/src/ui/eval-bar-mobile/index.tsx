@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import type { ChessColor } from "@/utils/chess-types";
+import type { PositionEvaluation } from "@/utils/stockfish-analysis";
+import { useState } from "react";
 import { toChessGroundColorHelper } from "@/lib/color-helper";
 import { cn } from "@/lib/utils";
 import {
@@ -14,15 +15,16 @@ import { scoreToPercent } from "@/utils/score-to-percent";
 
 export function EvalBarMobile({
   playerColor,
-  evalScore,
+  evaluation,
   isMobile
 }: {
   playerColor: ChessColor;
-  evalScore: number;
+  evaluation?: PositionEvaluation;
   isMobile: boolean;
 }) {
   const chessGroundColor = toChessGroundColorHelper(playerColor);
-  const toPercent = scoreToPercent(evalScore);
+  const toPercent = scoreToPercent(evaluation?.advantage ?? 0);
+  const label = evaluation?.label ?? "Analyzing position…";
   const [open, setOpen] = useState(false);
 
   return (
@@ -30,7 +32,7 @@ export function EvalBarMobile({
       <Tooltip open={open} onOpenChange={setOpen}>
         <div
           className={cn(
-            "mb-1 h-2! w-[min(80dvh,100dvw)]! select-none sm:mb-0 sm:mr-1 sm:h-[min(80dvh,95dvw)]! sm:w-10!",
+            "mb-1 h-2! w-[min(80dvh,100dvw)]! select-none sm:mr-1 sm:mb-0 sm:h-[min(80dvh,95dvw)]! sm:w-10!",
             !isMobile && chessGroundColor === "black"
               ? "rotate-180"
               : isMobile && chessGroundColor === "white"
@@ -38,7 +40,7 @@ export function EvalBarMobile({
                 : ""
           )}>
           <TooltipContent side={isMobile ? "top" : "bottom"}>
-            <p>{`${evalScore}`}</p>
+            <p>{label}</p>
           </TooltipContent>
           <TooltipTrigger
             asChild
@@ -55,12 +57,14 @@ export function EvalBarMobile({
               setOpen(false);
             }}>
             <div
+              role="img"
+              aria-label={`Position evaluation ${label}`}
               className={cn(
                 "relative h-2 w-full overflow-hidden bg-black sm:h-full sm:w-10"
               )}>
               <div
                 className={cn(
-                  "absolute bottom-0 left-0 h-2 w-full overflow-hidden bg-white transition-transform duration-500 motion-ease-in-out-quad sm:h-full sm:w-10"
+                  "motion-ease-in-out-quad absolute bottom-0 left-0 h-2 w-full overflow-hidden bg-white transition-transform duration-500 sm:h-full sm:w-10"
                 )}
                 style={{
                   transform: isMobile

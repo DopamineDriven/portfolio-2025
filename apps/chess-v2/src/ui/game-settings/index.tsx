@@ -1,9 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { Crown } from "lucide-react";
 import type { StockfishMode } from "@/types/chess";
 import type { ChessColor } from "@/utils/chess-types";
+import { useState } from "react";
 import { useGame } from "@/contexts/game-context";
 import { cn } from "@/lib/utils";
 import { Button } from "@/ui/atoms/button";
@@ -14,6 +13,7 @@ import {
   DialogTitle
 } from "@/ui/atoms/dialog";
 import { BlackKing, PlayAsRandom, WhiteKing } from "@/ui/chess-vectors";
+import { Crown } from "lucide-react";
 
 interface GameSettingsProps {
   onStartAction: (settings: {
@@ -32,44 +32,15 @@ export default function GameSettings({
   onOpenChangeAction,
   allowClose
 }: GameSettingsProps) {
-  const {
-    playerColor,
-    mode,
-    resetGame,
-    setPlayerColor,
-    isSoundEnabled,
-    setMode,
-    setIsSoundEnabled
-  } = useGame();
+  const { playerColor, mode, isSoundEnabled, setIsSoundEnabled } = useGame();
   const [selectedColor, setSelectedColor] = useState<ChessColor | "random">(
     playerColor
   );
   const [selectedMode, setSelectedMode] = useState<StockfishMode>(mode);
 
-  const handleColorSelect = (color: ChessColor | "random") => {
-    setSelectedColor(color);
-    if (color !== "random") {
-      setPlayerColor(color);
-    }
-  };
-
-  const hanleModeSelect = (modeSel: StockfishMode) => {
-    setSelectedMode(modeSel);
-    if (modeSel !== "friendly") {
-      setMode(modeSel);
-    }
-  };
-
   const handleStart = () => {
-    console.log(`handlegameStart`, `${selectedMode}`, `${mode}`);
-    resetGame();
     onStartAction({
-      playerColor:
-        selectedColor === "random"
-          ? Math.random() < 0.5
-            ? "white"
-            : "black"
-          : selectedColor,
+      playerColor: selectedColor,
       mode: selectedMode,
       soundEnabled: isSoundEnabled
     });
@@ -98,7 +69,8 @@ export default function GameSettings({
               <Button
                 size="random"
                 variant="outline"
-                onClick={() => handleColorSelect("white")}
+                aria-label="Play as white"
+                onClick={() => setSelectedColor("white")}
                 className={cn(
                   `h-16 w-16`,
                   selectedColor === "white"
@@ -110,7 +82,8 @@ export default function GameSettings({
               <Button
                 size="random"
                 variant="outline"
-                onClick={() => handleColorSelect("random")}
+                aria-label="Play as random"
+                onClick={() => setSelectedColor("random")}
                 className={cn(
                   `h-16 w-16`,
                   selectedColor === "random"
@@ -122,7 +95,8 @@ export default function GameSettings({
               <Button
                 size="random"
                 variant="outline"
-                onClick={() => handleColorSelect("black")}
+                aria-label="Play as black"
+                onClick={() => setSelectedColor("black")}
                 className={cn(
                   `h-16 w-16`,
                   selectedColor === "black"
@@ -136,7 +110,7 @@ export default function GameSettings({
 
           <div className="space-y-4">
             <button
-              onClick={() => hanleModeSelect("challenge")}
+              onClick={() => setSelectedMode("challenge")}
               className={cn(
                 `w-full rounded-lg p-4 text-left transition`,
                 selectedMode === "challenge"
@@ -157,7 +131,7 @@ export default function GameSettings({
             </button>
 
             <button
-              onClick={() => hanleModeSelect("friendly")}
+              onClick={() => setSelectedMode("friendly")}
               className={cn(
                 `w-full rounded-lg p-4 text-left transition`,
                 selectedMode === "friendly"
@@ -177,7 +151,7 @@ export default function GameSettings({
             </button>
 
             <button
-              onClick={() => hanleModeSelect("assisted")}
+              onClick={() => setSelectedMode("assisted")}
               className={cn(
                 `w-full rounded-lg p-4 text-left transition`,
                 selectedMode === "assisted"
@@ -203,7 +177,7 @@ export default function GameSettings({
                 isSoundEnabled ? "bg-green-600" : "bg-gray-400"
               } transition-colors duration-200 ease-in-out focus:outline-hidden`}>
               <span
-                className={`ml-1 mt-1 block h-4 w-4 rounded-full bg-white transition-transform duration-200 ease-in-out ${
+                className={`mt-1 ml-1 block h-4 w-4 rounded-full bg-white transition-transform duration-200 ease-in-out ${
                   isSoundEnabled ? "translate-x-6 transform" : ""
                 }`}
               />

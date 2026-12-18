@@ -1,23 +1,27 @@
 import { relative } from "node:path";
-import type { InlineConfig } from "tsdown";
+import type { UserConfig } from "tsdown";
 import { defineConfig } from "tsdown";
+
 
 export default defineConfig(
   options =>
     ({
       ...options,
-      entry: ["index.ts", "react.ts", "next.ts", "base.ts"],
+      entry: [
+        "base.ts",
+        "index.ts",
+        "react.ts",
+        "next.ts"
+      ],
       cwd: process.cwd(),
       target: ["node26"],
       fixedExtension: false,
-      dts: { tsgo: true },
-      watch: process.env.NODE_ENV === "development",
+      dts: true,
       format: ["esm"],
-      sourcemap: true,
-
+      sourcemap: false,
       tsconfig: relative(process.cwd(), "tsconfig.json"),
       clean: true,
       outDir: "dist",
       unbundle: true
-    }) satisfies InlineConfig
+    }) satisfies UserConfig
 );
