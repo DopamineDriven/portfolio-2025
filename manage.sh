@@ -130,7 +130,7 @@ clean_house() {
 # Function to build specific packages
 build_targeted() {
     local build_order=(
-        "@portfolio/eslint-config"
+        "@portfolio/oxlint"
         "@portfolio/prettier-config"
         "@portfolio/vitest-config"
         "@portfolio/types"

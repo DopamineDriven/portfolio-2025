@@ -4,68 +4,72 @@ import type { PositionEvaluation } from "@/utils/stockfish-analysis";
 import { createContext, useContext, useState } from "react";
 import { useGame } from "@/contexts/game-context";
 import { useStockfish, useStockfishSource } from "@/hooks/use-stockfish";
-import { getStockfishDifficulty } from "@/types/chess";
+import { stockfishDifficulty } from "@/types/chess";
 import { evaluateSearch, terminalEvaluation } from "@/utils/stockfish-analysis";
-import { Chess, DEFAULT_POSITION } from "chess.js";
 
 function usePositionAnalysis() {
   const {
-    game,
-    moveHistory,
-    makeMove,
-    difficulty,
-    isPlayerTurn,
+    snapshot,
+    position,
+    settings,
     gameOver,
-    isNavigatingHistory
+    status,
+    computerTurn,
+    busy,
+    play
   } = useGame();
   const source = useStockfishSource();
   const [cache, setCache] = useState(
     () => new Map<string, PositionEvaluation>()
   );
-  const fen = game.fen();
-  const positions = [DEFAULT_POSITION, ...moveHistory.map(move => move.after)];
-  const finalFen = gameOver ? positions.at(-1) : undefined;
-  const finalScore = finalFen
-    ? terminalEvaluation(new Chess(finalFen))
-    : undefined;
-  const scoreFor = (position: string) =>
-    position === finalFen ? finalScore : cache.get(position);
-  const evaluation = scoreFor(fen);
-
-  // Always finish the displayed position first. A fast reply can interrupt
-  // analysis, so use idle time to fill any gaps left in the chart.
-  const target = evaluation
-    ? positions.find(position => !scoreFor(position))
-    : fen;
+  const enabled = settings.mode !== "challenge" || gameOver;
+  const moves = snapshot?.moves ?? [];
+  // Replaying from the original Shredder-FEN preserves castling rights and
+  // repetitions. Different branches after a takeback have different keys.
+  const positions = [snapshot?.startFen ?? ""];
+  for (const [index, move] of moves.entries()) {
+    positions.push(`${positions[index]}${index ? " " : " moves "}${move.uci}`);
+  }
+  const live = positions[moves.length];
+  const scoreFor = (key: string) =>
+    gameOver && key === live ? terminalEvaluation(status) : cache.get(key);
+  const current = positions[position?.ply ?? 0];
+  const evaluation = current ? scoreFor(current) : undefined;
+  // Search the displayed position first, then fill missed plies in the chart.
+  const target = evaluation ? positions.find(key => !scoreFor(key)) : current;
   const analysis = useStockfish(
-    source.url,
+    enabled ? source.url : null,
     target ?? null,
     20,
     "depth 12",
     result => {
-      const value = evaluateSearch(result);
-      setCache(previous => new Map(previous).set(result.move.before, value));
+      if (!target) return;
+      const turn = positions.indexOf(target) % 2 === 0 ? "white" : "black";
+      const value = evaluateSearch(result, turn);
+      setCache(previous => new Map(previous).set(target, value));
     }
   );
 
-  const skill = getStockfishDifficulty(difficulty);
-  const computerTurn = !isPlayerTurn && !gameOver && !isNavigatingHistory;
+  const skill = stockfishDifficulty[settings.difficulty];
   const opponent = useStockfish(
     source.url,
-    computerTurn ? fen : null,
+    computerTurn && !busy && live ? live : null,
     skill,
     `movetime ${Math.max(250, skill * 62.5)}`,
-    ({ move }) => makeMove(move)
+    ({ uci }) => {
+      if (snapshot) void play(uci, snapshot);
+    },
+    snapshot?.revision
   );
-
-  // Rebuild in game order, even when a position finishes during history review.
-  const history = positions.flatMap((position, moveNumber) => {
-    const point = scoreFor(position);
-    return point
-      ? [{ moveNumber, advantage: point.advantage, label: point.label }]
+  const history = positions.flatMap((key, ply) => {
+    const value = scoreFor(key);
+    return value
+      ? [{ ply, advantage: value.advantage, label: value.label }]
       : [];
   });
-
+  const suggestion = position?.legalMoves.find(
+    move => move.uci === evaluation?.uci
+  );
   const failed = source.failed || analysis.failed || opponent.failed;
   const retry = () => {
     source.retry();
@@ -74,11 +78,11 @@ function usePositionAnalysis() {
   };
   return {
     evaluation,
+    suggestion,
+    enabled,
     history,
     failed,
     retry,
-    skill,
-    computerTurn,
     loading: !source.url
   };
 }

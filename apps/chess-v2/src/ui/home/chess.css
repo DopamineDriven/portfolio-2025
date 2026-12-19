@@ -1,0 +1,387 @@
+@import "../chessboard/board.css";
+@import "./panels.css";
+
+.cd-app,
+.cd-dialog {
+  --lime: #c1ec85;
+  --ink: #172114;
+  --line: #323a3d;
+  --dim: #a5b0b2;
+  --shell: #1b2124;
+  --inset: #141a1d;
+  --raised: #272f33;
+  color: #f2f5f4;
+  font-size: 14px;
+  line-height: 1.45;
+  color-scheme: dark;
+  font-variant-numeric: tabular-nums;
+}
+.cd-app {
+  --bar: 68px;
+  --side: clamp(352px, 31vw, 394px);
+  --gap: clamp(26px, 3.3vw, 54px);
+  --board: min(
+    720px,
+    100vw - var(--side) - var(--gap) - 72px,
+    max(488px, 100svh - var(--bar) - 156px)
+  );
+  min-height: 100svh;
+  background: #111518;
+}
+:where(.cd-app, .cd-dialog) button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.14s,
+    color 0.14s,
+    border-color 0.14s;
+  -webkit-tap-highlight-color: transparent;
+}
+:is(.cd-app, .cd-dialog) button:disabled {
+  opacity: 0.44;
+  cursor: default;
+}
+:is(.cd-app, .cd-dialog) :focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+.cd-top {
+  border-bottom: 1px solid #282e32;
+}
+.cd-top > div,
+.cd-workspace,
+.cd-row,
+.cd-player,
+.cd-tools,
+.cd-label,
+.cd-actions,
+.cd-start,
+.cd-navigation {
+  display: flex;
+  align-items: center;
+}
+.cd-top > div {
+  height: var(--bar);
+  max-width: 1264px;
+  padding: 0 clamp(22px, 4vw, 56px);
+  margin: auto;
+  justify-content: space-between;
+}
+.cd-brand,
+.cd-brand > span,
+.cd-avatar,
+.cd-badge,
+.cd-player-side {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.cd-brand {
+  gap: 10px;
+  font-size: 21px;
+  font-weight: 740;
+  letter-spacing: -0.85px;
+}
+.cd-brand > span {
+  background: var(--lime);
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+}
+.cd-brand .cd-piece {
+  width: 24px;
+  height: 24px;
+  transform: translate(-1px, -1px);
+}
+.cd-tools {
+  gap: 5px;
+  color: #c7cece;
+}
+.cd-icon,
+.cd-help {
+  height: 38px;
+  border-radius: 9px;
+}
+.cd-icon {
+  width: 38px;
+}
+.cd-icon svg,
+.cd-help svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.8px;
+}
+.cd-help {
+  border: 1px solid var(--line);
+  padding: 0 14px;
+  font-size: 13px;
+  margin-left: 10px;
+}
+.cd-help svg {
+  width: 16px;
+}
+.cd-icon:hover:enabled,
+.cd-help:hover,
+.cd-navigation button:hover:enabled,
+.cd-moves button:hover {
+  background: #323c40;
+  color: white;
+}
+.cd-workspace {
+  min-height: calc(100svh - var(--bar) - 1px);
+  justify-content: center;
+  gap: var(--gap);
+  padding: 16px 0 24px;
+}
+.cd-dialog {
+  max-width: min(calc(100vw - 32px), 438px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  border-radius: 18px;
+  background: var(--shell);
+  border: 1px solid var(--line);
+  padding: 28px;
+  gap: 16px;
+}
+.cd-dialog p {
+  color: #c8d1d1;
+  line-height: 1.65;
+}
+.cd-dialog strong {
+  color: var(--lime);
+}
+.cd-dialog h2 {
+  font-size: 21px;
+}
+@media (min-width: 861px) and (max-height: 765px) {
+  .cd-app {
+    --bar: 57px;
+    --board: min(
+      100vw - var(--side) - var(--gap) - 56px,
+      max(452px, 100svh - 184px)
+    );
+  }
+  .cd-player {
+    height: 47px;
+  }
+  .cd-workspace {
+    padding: 10px 0 16px;
+  }
+  .cd-panel {
+    gap: 16px;
+    padding: 20px;
+  }
+  .cd-game {
+    gap: 12px;
+  }
+  .cd-game h1 {
+    margin: 12px 0 4px;
+  }
+  .cd-difficulty button {
+    min-height: 77px;
+  }
+  .cd-moves {
+    height: 85px;
+  }
+}
+@media (max-width: 860px) {
+  .cd-app {
+    --bar: 54px;
+    --board: min(100vw - 28px, 552px);
+    --side: var(--board);
+    --gap: 10px;
+  }
+  .cd-top > div {
+    padding: 0 14px;
+    max-width: 580px;
+  }
+  .cd-workspace {
+    flex-direction: column;
+    justify-content: flex-start;
+    padding: 5px 0 26px;
+  }
+  .cd-brand {
+    font-size: 18px;
+    gap: 7px;
+  }
+  .cd-brand > span {
+    height: 30px;
+    width: 30px;
+  }
+  .cd-brand .cd-piece {
+    width: 21px;
+    height: 21px;
+  }
+  .cd-tools {
+    gap: 0;
+  }
+  .cd-help {
+    padding: 0;
+    border: 0;
+    width: 38px;
+    margin: 0;
+  }
+  .cd-help span {
+    display: none;
+  }
+  .cd-help svg {
+    width: 19px;
+  }
+  .cd-player {
+    height: 43px;
+    gap: 7px;
+  }
+  .cd-player strong {
+    font-size: 13px;
+  }
+  .cd-player-side {
+    font-size: 11px;
+  }
+  .cd-avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+  }
+  .cd-avatar svg {
+    width: 17px;
+  }
+  .cd-level {
+    font-size: 10px;
+    padding: 2px 5px;
+  }
+  .cd-captures .cd-piece {
+    margin-left: -6px;
+  }
+  .cd-panel {
+    padding: 18px;
+    gap: 15px;
+    border-radius: 15px;
+  }
+  .cd-panel h1 {
+    font-size: 21px;
+  }
+  .cd-setting label,
+  .cd-setting legend {
+    margin-bottom: 6px;
+    font-size: 13px;
+  }
+  .cd-choices button {
+    min-height: 42px;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .cd-difficulty button {
+    min-height: 60px;
+    gap: 2px;
+  }
+  .cd-signal {
+    display: none;
+  }
+  .cd-modes button {
+    min-height: 34px;
+  }
+  .cd-setup {
+    position: relative;
+  }
+  .cd-setup .cd-row {
+    height: 42px;
+    justify-content: flex-start;
+    gap: 10px;
+  }
+  .cd-setup h1 {
+    font-size: 18px;
+  }
+  .cd-setup .cd-badge {
+    font-size: 11px;
+    padding: 6px;
+  }
+  .cd-play {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    min-height: 42px;
+    width: 30%;
+    font-size: 14px;
+  }
+  .cd-play svg {
+    width: 16px;
+  }
+  .cd-game {
+    position: relative;
+  }
+  .cd-game h1 {
+    margin: 14px 0 2px;
+    max-width: calc(100% - 116px);
+  }
+  .cd-analysis {
+    padding-top: 12px;
+    display: flex;
+    flex-direction: column;
+  }
+  .cd-analysis .cd-hint {
+    position: absolute;
+    top: 56px;
+    right: 18px;
+    margin: 0;
+  }
+  .cd-hint small {
+    display: none;
+  }
+  .cd-chart {
+    height: 32px;
+  }
+  .cd-line {
+    order: -1;
+    margin: 0 0 9px;
+  }
+  .cd-meter {
+    margin-top: 8px;
+  }
+  .cd-moves {
+    height: 90px;
+  }
+}
+@media (max-width: 380px) {
+  .cd-panel {
+    padding: 14px;
+  }
+  .cd-choices button {
+    font-size: 11px;
+  }
+  .cd-choices .cd-piece {
+    width: 16px;
+    height: 16px;
+  }
+  .cd-app .cd-hint button {
+    min-width: 0;
+    padding: 0 8px;
+  }
+  .cd-game h1 {
+    font-size: 18px;
+  }
+  .cd-setup h1 {
+    font-size: 16px;
+  }
+  .cd-setup .cd-badge svg {
+    display: none;
+  }
+  .cd-play {
+    top: 14px;
+    right: 14px;
+    padding: 0 6px;
+  }
+  .cd-player-side {
+    font-size: 0;
+    gap: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cd-app * {
+    animation: none;
+    transition: none;
+  }
+}

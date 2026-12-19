@@ -7,16 +7,12 @@ export default defineConfig(
   options =>
     ({
       ...options,
-      entry: [
-        "base.ts",
-        "index.ts",
-        "react.ts",
-        "next.ts"
-      ],
+      entry: ["index.ts"],
       cwd: process.cwd(),
       target: ["node26"],
       fixedExtension: false,
       dts: true,
+      watch: process.env.NODE_ENV === "development",
       format: ["esm"],
       sourcemap: false,
       tsconfig: relative(process.cwd(), "tsconfig.json"),

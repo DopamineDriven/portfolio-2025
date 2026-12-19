@@ -1,5 +1,5 @@
 const prependPath = <const T extends string>(path: T) =>
-  `https://raw.githubusercontent.com/DopamineDriven/portfolio-2025/master/apps/chess-v2/public/audio/${path}.mp3` as const;
+  `/audio/${path}.mp3` as const;
 export const soundObj = {
   capture: prependPath(`capture`),
   castle: prependPath(`castle`),
@@ -15,5 +15,7 @@ export type SoundKeys = keyof typeof soundObj;
 
 export const playSound = <const T extends SoundKeys>(soundName: T) => {
   const audio = new Audio(soundObj[soundName]);
-  audio.play().catch(error => console.error("Error playing sound:", error));
+  void audio.play().catch(() => {
+    /* Autoplay may be blocked until a gesture. */
+  });
 };

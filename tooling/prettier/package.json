@@ -42,16 +42,14 @@
     "prettier-plugin-tailwindcss": "catalog:prettier"
   },
   "devDependencies": {
-    "@portfolio/eslint-config": "workspace:*",
+    "@portfolio/oxlint": "workspace:*",
     "@portfolio/tsconfig": "workspace:*",
-    "tsrs": "catalog:tsrs",
     "@types/node": "catalog:node",
-    "eslint": "catalog:eslint",
-    "jiti": "catalog:jiti",
+    "oxlint": "catalog:ox",
     "tsdown": "catalog:tsdown",
     "tslib": "catalog:tslib",
+    "tsrs": "catalog:tsrs",
     "tsx": "catalog:tsx",
-    "typescript-eslint": "catalog:tseslint",
     "typescript": "catalog:ts"
   },
   "prettier": "@portfolio/prettier-config"

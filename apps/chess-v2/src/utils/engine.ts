@@ -1,15 +1,12 @@
-import type { Move } from "chess.js";
-import { Chess } from "chess.js";
-
 export interface SearchResult {
-  move: Move;
+  uci: string;
   info: string;
 }
 
 export type SearchLimit = `depth ${number}` | `movetime ${number}`;
 
 interface Search {
-  fen: string;
+  position: string;
   limit: SearchLimit;
   skill: number;
   complete: (result: SearchResult) => void;
@@ -33,6 +30,7 @@ export class Engine {
     this.worker.onmessage = ({ data }: MessageEvent<string>) => {
       if (data === "uciok") {
         this.worker.postMessage("setoption name UCI_LimitStrength value false");
+        this.worker.postMessage("setoption name UCI_Chess960 value true");
         this.worker.postMessage("ucinewgame");
         this.worker.postMessage("isready");
       } else if (data === "readyok") {
@@ -53,9 +51,9 @@ export class Engine {
         if (search) {
           try {
             const [, uci] = data.split(" ");
-            if (!uci) throw new Error("Missing Stockfish move");
-            const move = new Chess(search.fen).move(uci);
-            search.complete({ move, info: this.info });
+            if (!uci || !/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci))
+              throw new Error("Invalid Stockfish move");
+            search.complete({ uci, info: this.info });
           } catch (error) {
             console.error("Invalid Stockfish result", error);
             onError();
@@ -73,9 +71,9 @@ export class Engine {
     this.pending = null;
     this.searching = true;
     this.info = "";
-    const { skill, fen, limit } = this.active;
+    const { skill, position, limit } = this.active;
     this.worker.postMessage(`setoption name Skill Level value ${skill}`);
-    this.worker.postMessage(`position fen ${fen}`);
+    this.worker.postMessage(`position fen ${position}`);
     this.worker.postMessage(`go ${limit}`);
   }
 

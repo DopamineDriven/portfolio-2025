@@ -83,7 +83,7 @@
     "./ui/*": "./dist/ui/*.js"
   },
   "scripts": {
-    "lint": "eslint",
+    "lint": "oxlint",
     "dev": "pnpm build",
     "typecheck": "tsgo --noEmit",
     "prebuild": "rm -rf dist",
@@ -134,7 +134,7 @@
   },
   "devDependencies": {
     "@d0paminedriven/fs": "catalog:dd",
-    "@portfolio/eslint-config": "workspace:*",
+    "@portfolio/oxlint": "workspace:*",
     "@portfolio/prettier-config": "workspace:*",
     "@portfolio/tsconfig": "workspace:*",
     "@portfolio/types": "workspace:*",
@@ -145,8 +145,7 @@
     "@types/react-dom": "catalog:react",
     "tsrs": "catalog:tsrs",
     "autoprefixer": "catalog:styles",
-    "eslint": "catalog:eslint",
-    "jiti": "catalog:jiti",
+    "oxlint": "catalog:ox",
     "next": "catalog:next",
     "postcss": "catalog:styles",
     "postcss-import": "catalog:styles",
@@ -160,7 +159,6 @@
     "tslib": "catalog:tslib",
     "tsx": "catalog:tsx",
     "typescript": "catalog:ts",
-    "typescript-eslint": "catalog:tseslint",
     "unplugin-lightningcss": "catalog:lightningcss"
   },
   "prettier": "@portfolio/prettier-config"
