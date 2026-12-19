@@ -2,8 +2,10 @@
   "extends": "@portfolio/tsconfig/node-pkg.json",
   "compilerOptions": {
     "tsBuildInfoFile": "node_modules/.cache/tsbuildinfo.json",
+    "sourceMap": false,
+    "declarationMap": false,
     "types": ["*"]
   },
-  "include": ["**/*.ts"],
+  "include": ["."],
   "exclude": ["node_modules"]
 }

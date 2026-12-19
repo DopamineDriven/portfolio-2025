@@ -9,7 +9,7 @@
         "index.ts",
         "tsconfig.json",
         "package.json",
-        "eslint.config.ts",
+        "oxlint.config.ts",
         "tsdown.config.ts"
       ]
     }

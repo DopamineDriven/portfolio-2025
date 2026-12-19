@@ -1,513 +1,275 @@
 "use client";
 
-import type { Square } from "chess.js";
-import type { Api } from "chessground/api";
-import type { Config } from "chessground/config";
-import type { Dests, Key } from "chessground/types";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import type { Piece } from "@/utils/board";
+import type {
+  Color,
+  Described,
+  PositionView,
+  Square
+} from "@d0paminedriven/chessdown-wasm/threadless";
+import type { PointerEvent } from "react";
+import { useRef, useState } from "react";
 import { useGame } from "@/contexts/game-context";
-import PromotionModal from "@/ui/promotion-modal";
-import { Chess } from "chess.js";
-import { Chessground } from "chessground";
-import "./base.css";
-import "./brown.css";
-import "./cburnett.css";
-import { cn } from "@/lib/utils";
+import { Dialog, DialogContent, DialogTitle } from "@/ui/atoms/dialog";
+import {
+  flippedSquares,
+  hintSquares,
+  isLastMove,
+  moveTarget,
+  squares
+} from "@/utils/board";
 
-interface ChessboardProps {
-  onSquareRightClickAction: (square: Square) => void;
-  customSquareStyles?: Record<string, React.CSSProperties>;
-  customHighlights?: Map<Key, string>;
-  clearHighlightsAction: () => void;
-  children?: React.ReactNode;
-}
-
-export default function Chessboard({
-  onSquareRightClickAction,
-  customSquareStyles,
-  clearHighlightsAction,
-  customHighlights,
-  children
-}: ChessboardProps) {
-  const {
-    game,
-    playerColor,
-    isPlayerTurn,
-    lastMove,
-    makeMove,
-    promotionSquare,
-    handlePromotion,
-    isNavigatingHistory
-  } = useGame();
-
-  const apiRef = useRef<Api | null>(null);
-  const boardRef = useRef<HTMLDivElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [promotionModalOpen, setPromotionModalOpen] = useState(false);
-
-  const handleMove = useCallback(
-    (from: Key, to: Key) => {
-      if (!isPlayerTurn || isNavigatingHistory) {
-        return;
-      }
-      const piece = game.get(from as Square);
-
-      const isPromotion =
-        piece?.type === "p" &&
-        ((piece.color === "w" && to[1] === "8") ||
-          (piece.color === "b" && to[1] === "1"));
-      if (isPromotion) {
-        handlePromotion(from as Square, to as Square);
-        setPromotionModalOpen(true);
-      } else {
-        makeMove({ from: from as Square, to: to as Square });
-      }
-      clearHighlightsAction();
-    },
-    [
-      makeMove,
-      game,
-      handlePromotion,
-      clearHighlightsAction,
-      isPlayerTurn,
-      isNavigatingHistory
-    ]
-  );
-
-  const getLegalMoves = useCallback((chess: InstanceType<typeof Chess>) => {
-    const dests = new Map<Key, Key[]>();
-    chess.moves({ verbose: true }).forEach(move => {
-      const moves = dests.get(move.from as Key) ?? Array.of<Key>();
-      moves.push(move.to as Key);
-      dests.set(move.from as Key, moves);
-    });
-    return dests satisfies Dests;
-  }, []);
-
-  const chessColorHelper = useCallback((val: "b" | "w" | "white" | "black") => {
-    return val === "b" || val === "black" ? "black" : "white";
-  }, []);
-
-  useEffect(() => {
-    const config = {
-      fen: game.fen(),
-      orientation: chessColorHelper(playerColor),
-      coordinates: true,
-      coordinatesOnSquares: false,
-      autoCastle: true,
-      turnColor: chessColorHelper(game.turn()),
-      movable: {
-        free: false,
-        color: chessColorHelper(playerColor),
-        dests: getLegalMoves(game),
-        showDests: true,
-        events: {
-          after: handleMove
-        }
-      },
-      draggable: {
-        enabled: true,
-        showGhost: true
-      },
-      highlight: {
-        lastMove: true,
-        check: true,
-        custom: customHighlights ?? new Map<Key, string>()
-      },
-      premovable: {
-        enabled: false
-      },
-      predroppable: {
-        enabled: false
-      },
-      selectable: {
-        enabled: true
-      },
-      check: game.isCheck(),
-      lastMove: lastMove as Key[],
-      viewOnly: isNavigatingHistory || !isPlayerTurn || game.isGameOver()
-    } satisfies Config;
-
-    const board = boardRef.current;
-    if (board) {
-      apiRef.current = Chessground(board, config);
-
-      // Apply custom styles
-      if (customSquareStyles) {
-        Object.entries(customSquareStyles).forEach(([square, style]) => {
-          const squareEl = board.querySelector<HTMLElement>(
-            `[data-key="${square}"]`
-          );
-          if (squareEl) {
-            Object.assign(squareEl.style, style);
-          }
-        });
-      }
-
-      // Add right-click event listener
-      const onContextMenu = (e: MouseEvent) => {
-        e.preventDefault();
-        const square = (e.target as HTMLElement).closest(".square");
-        if (square) {
-          const key = square.getAttribute("data-key") as Square;
-          onSquareRightClickAction(key);
-        }
-      };
-      board.addEventListener("contextmenu", onContextMenu);
-
-      return () => {
-        board.removeEventListener("contextmenu", onContextMenu);
-        apiRef.current?.destroy();
-        apiRef.current = null;
-      };
-    }
-  }, [
-    game,
-    playerColor,
-    isPlayerTurn,
-    lastMove,
-    getLegalMoves,
-    handleMove,
-    customSquareStyles,
-    onSquareRightClickAction,
-    chessColorHelper,
-    customHighlights,
-    isNavigatingHistory
-  ]);
-
-  const onPromotion = (piece: "q" | "r" | "b" | "n") => {
-    if (promotionSquare) {
-      makeMove({
-        from: promotionSquare.from,
-        to: promotionSquare.to,
-        promotion: piece
-      });
-    }
-    setPromotionModalOpen(false);
-  };
-
+export function PieceIcon({ color, role }: Piece) {
   return (
-    <div
-      ref={containerRef}
-      className={cn(
-        "flex w-full items-center justify-center",
-        "max-h-[80dvh] md:min-h-[400px]",
-        "grow"
-      )}>
-      {children}
-      <div
-        ref={boardRef}
-        className={cn(
-          "size-[min(80dvh,100dvw)]! sm:size-[min(80dvh,95dvw)]!",
-          "aspect-square!",
-          "overflow-hidden",
-          "object-cover",
-          "grow"
-        )}
-        style={{
-          boxShadow: "rgba(0, 0, 0, 0.5) 0px 4px 12px"
-        }}
-      />
-      <PromotionModal
-        isOpen={promotionModalOpen}
-        onCloseAction={() => setPromotionModalOpen(false)}
-        onPromotionAction={onPromotion}
-        color={chessColorHelper(playerColor)}
-      />
-    </div>
+    <span
+      aria-hidden
+      className="cd-piece"
+      style={{ backgroundImage: `url(/pieces/${color}-${role}.svg)` }}
+    />
   );
 }
 
-/*
-"use client";
-
-import type { Square } from "chess.js";
-import type { Api } from "chessground/api";
-import type { Config } from "chessground/config";
-import type { Dests, Key } from "chessground/types";
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Chess } from "chess.js";
-import { Chessground } from "chessground";
-import { useGame } from "@/contexts/game-context";
-import PromotionModal from "@/ui/promotion-modal";
-import "./base.css";
-import "./brown.css";
-import "./cburnett.css";
-import { cn } from "@/lib/utils";
-
-
-interface ChessboardProps {
-  onSquareRightClickAction: (square: Square) => void;
-  customSquareStyles?: Record<string, React.CSSProperties>;
-  customHighlights?: Map<Key, string>;
-  clearHighlightsAction: () => void;
-  children?: React.ReactNode;
+interface Gesture {
+  from: Square;
+  x: number;
+  y: number;
+  id: number;
 }
 
-export default function Chessboard({
-  onSquareRightClickAction,
-  customSquareStyles,
-  clearHighlightsAction,
-  customHighlights,
-  children
-}: ChessboardProps) {
-  const {
-    game,
-    playerColor,
-    isPlayerTurn,
-    lastMove,
-    makeMove,
-    getMoveOptions,
-    promotionSquare,
-    handlePromotion,
-    isNavigatingHistory
-  } = useGame();
+interface BoardProps {
+  position: PositionView;
+  pieces: Map<Square, Piece>;
+  hint?: Described;
+}
 
-  const [_optionSquares, setOptionSquares] = useState<
-    Record<string, React.CSSProperties>
-  >({});
-  const apiRef = useRef<Api | null>(null);
-  const boardRef = useRef<HTMLDivElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [promotionModalOpen, setPromotionModalOpen] = useState(false);
-  const [pendingPromotion, setPendingPromotion] = useState<{ from: Square; to: Square } | null>(null)
-
-
-  const handlePromotionSelection = useCallback(
-    (promotionPiece: "q" | "r" | "b" | "n") => {
-      if (pendingPromotion) {
-        handlePromotion(pendingPromotion.from, pendingPromotion.to, promotionPiece)
-        setPromotionModalOpen(false)
-        setPendingPromotion(null)
-      }
-    },
-    [handlePromotion, pendingPromotion],
-  )
-
-  const handleMove = useCallback(
-    (from: Key, to: Key) => {
-      if (isNavigatingHistory) {
-        console.log("[Chessboard] Cannot make moves while navigating history");
-        return;
-      }
-      const piece = game.get(from as Square);
-
-      const isPromotion =
-        piece?.type === "p" &&
-        ((piece.color === "w" && to[1] === "8") ||
-          (piece.color === "b" && to[1] === "1"));
-      if (isPromotion) {
-        setPendingPromotion({from: from as Square, to: to as Square});
-        setPromotionModalOpen(true);
-      } else {
-        makeMove({ from: from as Square, to: to as Square });
-      }
-      setPendingPromotion(null);
-      setOptionSquares({});
-      clearHighlightsAction();
-    },
-    [
-      makeMove,
-      game,
-      clearHighlightsAction,
-      isNavigatingHistory
-    ]
+export default function Chessboard({ position, pieces, hint }: BoardProps) {
+  const { orientation, snapshot, play, playerTurn, busy } = useGame();
+  const [selected, select] = useState<Square | null>(null);
+  const [promotion, setPromotion] = useState<Described[]>([]);
+  const [drag, setDrag] = useState<{ x: number; y: number } | null>(null);
+  const gesture = useRef<Gesture | null>(null);
+  const dragged = useRef(false);
+  const order = orientation === "white" ? squares : flippedSquares;
+  const path = hint && hintSquares(hint);
+  const enabled = playerTurn && !busy;
+  const legal = position.legalMoves.filter(move => move.from === selected);
+  const [focus, setFocus] = useState<Square>(
+    orientation === "white" ? "e2" : "e7"
   );
 
-  const handleSquareClick = useCallback(
-    (square: Square) => {
-      if (!isPlayerTurn) return;
-      const options = getMoveOptions(square);
-      setOptionSquares(options);
-    },
-    [isPlayerTurn, getMoveOptions]
-  );
+  function submit(move: Described) {
+    setPromotion([]);
+    select(null);
+    if (snapshot && enabled) void play(move.uci, snapshot);
+  }
 
-  const getLegalMoves = useCallback((chess: InstanceType<typeof Chess>) => {
-    const dests = new Map<Key, Key[]>();
-    chess.moves({ verbose: true }).forEach(move => {
-      const moves = dests.get(move.from as Key) ?? Array.of<Key>();
-      moves.push(move.to as Key);
-      dests.set(move.from as Key, moves);
-    });
-    return dests satisfies Dests;
-  }, []);
-
-  const chessColorHelper = useCallback((val: "b" | "w" | "white" | "black") => {
-    return val === "b" || val === "black" ? "black" : "white";
-  }, []);
-
-  useEffect(() => {
-    console.log(
-      `[Chessboard] Updating config, isNavigatingHistory: ${isNavigatingHistory}`
+  function choose(to: Square, from = selected) {
+    if (!enabled) return;
+    // A castling target is a friendly rook. Resolve moves before reselection.
+    const moves = position.legalMoves.filter(
+      m => m.from === from && moveTarget(m) === to
     );
-    const config = {
-      fen: game.fen(),
-      orientation: chessColorHelper(playerColor),
-      coordinates: true,
-      coordinatesOnSquares: false,
-      autoCastle: true,
-      turnColor: chessColorHelper(game.turn()),
-      movable: {
-        free: false,
-        color: isPlayerTurn ? chessColorHelper(playerColor) : "both",
-        dests: getLegalMoves(game),
-        showDests: true,
-        events: {
-          after: handleMove
-        }
-      },
-      draggable: {
-        enabled: true,
-        showGhost: true
-      },
-      highlight: {
-        lastMove: true,
-        check: true,
-        custom: customHighlights ?? new Map<Key, string>()
-      },
-      premovable: {
-        enabled: false
-      },
-      predroppable: {
-        enabled: false
-      },
-      selectable: {
-        enabled: true
-      },
-      events: {
-        move: (orig, dest) => {
-          handleMove(orig as Square, dest as Square);
-        },
-        select: handleSquareClick as (key: Key) => void
-      },
-      check: game.isCheck(),
-      lastMove: lastMove as Key[],
-      viewOnly: isNavigatingHistory
-    } satisfies Config;
+    if (moves.length > 1) setPromotion(moves);
+    else if (moves[0]) submit(moves[0]);
+    else
+      select(
+        pieces.get(to)?.color === position.turn && to !== from ? to : null
+      );
+  }
 
-    if (boardRef.current) {
-      if (apiRef.current) {
-        apiRef.current.destroy();
-      }
-      apiRef.current = Chessground(boardRef.current, config);
-
-      // Apply custom styles
-      if (customSquareStyles) {
-        Object.entries(customSquareStyles).forEach(([square, style]) => {
-          const squareEl = boardRef.current!.querySelector(
-            `[data-key="${square}"]`
-          )! as HTMLElement;
-          if (squareEl) {
-            Object.assign(squareEl.style, style);
-          }
-        });
-      }
-
-      // Add right-click event listener
-      boardRef.current.addEventListener("contextmenu", e => {
-        e.preventDefault();
-        const square = (e.target as HTMLElement).closest(".square");
-        if (square) {
-          const key = square.getAttribute("data-key") as Square;
-          onSquareRightClickAction(key);
-        }
-      });
-    }
-
-    return () => {
-      if (apiRef.current) {
-        apiRef.current.destroy();
-      }
+  function pointerDown(event: PointerEvent<HTMLButtonElement>, square: Square) {
+    if (!event.isPrimary || event.button !== 0) return;
+    dragged.current = false;
+    if (!enabled || pieces.get(square)?.color !== position.turn) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    gesture.current = {
+      from: square,
+      x: event.clientX,
+      y: event.clientY,
+      id: event.pointerId
     };
-  }, [
-    game,
-    playerColor,
-    isPlayerTurn,
-    lastMove,
-    getLegalMoves,
-    handleMove,
-    makeMove,
-    handleSquareClick,
-    customSquareStyles,
-    onSquareRightClickAction,
-    chessColorHelper,
-    customHighlights,
-    isNavigatingHistory
-  ]);
+  }
 
-  useEffect(() => {
-    if (apiRef.current) {
-      apiRef.current.set({
-        fen: game.fen(),
-        turnColor: chessColorHelper(game.turn()),
-        movable: {
-          color: isPlayerTurn ? chessColorHelper(playerColor) : "both",
-          dests: getLegalMoves(game)
-        },
-        check: game.isCheck(),
-        highlight: {
-          lastMove: true,
-          check: true,
-          custom: customHighlights ?? new Map<Key, string>()
-        }
-      });
-    }
-  }, [
-    game,
-    isPlayerTurn,
-    playerColor,
-    chessColorHelper,
-    getLegalMoves,
-    customHighlights
-  ]);
+  function pointerMove(event: PointerEvent<HTMLButtonElement>) {
+    const start = gesture.current;
+    if (start?.id !== event.pointerId) return;
+    if (
+      !dragged.current &&
+      Math.hypot(event.clientX - start.x, event.clientY - start.y) < 5
+    )
+      return;
+    dragged.current = true;
+    select(start.from);
+    const rect = event.currentTarget.getBoundingClientRect();
+    setDrag({
+      x: event.clientX - rect.left - rect.width / 2,
+      y: event.clientY - rect.top - rect.height / 2
+    });
+  }
 
-  useEffect(() => {
-    if (promotionSquare) {
-      setPromotionModalOpen(true);
-    }
-  }, [promotionSquare]);
+  function stop() {
+    gesture.current = null;
+    setDrag(null);
+  }
 
-  // const onPromotion = (piece: "q" | "r" | "b" | "n") => {
-  //   if (promotionSquare) {
-  //     makeMove({
-  //       from: promotionSquare.from,
-  //       to: promotionSquare.to,
-  //       promotion: piece
-  //     });
-  //   }
-  //   setPromotionModalOpen(false);
-  // };
+  function pointerUp(event: PointerEvent<HTMLButtonElement>) {
+    const start = gesture.current;
+    if (start?.id !== event.pointerId) return;
+    stop();
+    if (!dragged.current) return;
+    const hit = document
+      .elementFromPoint(event.clientX, event.clientY)
+      ?.closest<HTMLElement>("[data-square]");
+    const to = hit?.dataset.square as Square | undefined;
+    if (to) choose(to, start.from);
+    else select(null);
+  }
 
   return (
     <div
-      ref={containerRef}
-      className={cn(
-        "flex w-full items-center justify-center",
-        "max-h-[80dvh] md:min-h-[400px]",
-        "grow"
-      )}>
-      {children}
-      <div
-        ref={boardRef}
-        className={cn(
-          "size-[min(80dvh,100dvw)]! sm:size-[min(80dvh,95dvw)]!",
-          "aspect-square!",
-          "overflow-hidden",
-          "object-cover"
-        )}
-        style={{
-          boxShadow: "rgba(0, 0, 0, 0.5) 0px 4px 12px"
-        }}
-      />
-      <PromotionModal
-        isOpen={promotionModalOpen}
-        onCloseAction={() => setPromotionModalOpen(false)}
-        onPromotionAction={handlePromotionSelection}
-        color={chessColorHelper(playerColor)}
-      />
+      className="cd-board"
+      role="group"
+      aria-label="Chess960 board"
+      data-orientation={orientation}
+      onContextMenu={event => {
+        event.preventDefault();
+        select(null);
+      }}>
+      {order.map((square, index) => {
+        const piece = pieces.get(square);
+        const own = enabled && piece?.color === position.turn;
+        const target = legal.find(move => moveTarget(move) === square);
+        const check =
+          position.check &&
+          piece?.role === "king" &&
+          piece.color === position.turn;
+        const rank = index % 8 === 0;
+        const file = index >= 56;
+        return (
+          <button
+            key={square}
+            type="button"
+            data-square={square}
+            className="cd-square"
+            data-dark={!!((index + Math.floor(index / 8)) % 2)}
+            data-last={isLastMove(square, position.lastMove)}
+            data-check={check}
+            data-hint={path?.get(square)}
+            data-own={own}
+            data-target={target ? (piece ? "ring" : "dot") : undefined}
+            tabIndex={focus === square ? 0 : -1}
+            onFocus={() => setFocus(square)}
+            aria-label={`${square}${piece ? " " + piece.color + " " + piece.role : ""}${target ? ", " + target.san : ""}${check ? ", check" : ""}`}
+            aria-pressed={selected === square}
+            onPointerDown={event => pointerDown(event, square)}
+            onPointerMove={pointerMove}
+            onPointerUp={pointerUp}
+            onPointerCancel={stop}
+            onLostPointerCapture={stop}
+            onClick={event => {
+              if (!event.detail || !dragged.current) choose(square);
+            }}
+            onKeyDown={event => {
+              if (event.key === "Escape") {
+                stop();
+                select(null);
+                return;
+              }
+              const delta: Record<string, number> = {
+                ArrowUp: -8,
+                ArrowDown: 8,
+                ArrowLeft: -1,
+                ArrowRight: 1
+              };
+              const step = delta[event.key];
+              if (!step) return;
+              event.preventDefault();
+              event.stopPropagation();
+              if ((step === -1 && rank) || (step === 1 && index % 8 === 7))
+                return;
+              const next = order[index + step];
+              if (next)
+                event.currentTarget.parentElement
+                  ?.querySelector<HTMLButtonElement>(`[data-square="${next}"]`)
+                  ?.focus();
+            }}>
+            {rank && (
+              <span aria-hidden className="cd-rank">
+                {square[1]}
+              </span>
+            )}
+            {file && (
+              <span aria-hidden className="cd-file">
+                {square[0]}
+              </span>
+            )}
+            {piece && (
+              <span
+                className="cd-piece-wrap"
+                style={
+                  drag && selected === square
+                    ? {
+                        transform: `translate(${drag.x}px,${drag.y}px)`,
+                        zIndex: 6
+                      }
+                    : undefined
+                }>
+                <PieceIcon {...piece} />
+              </span>
+            )}
+          </button>
+        );
+      })}
+      {hint && !selected && <HintArrow move={hint} orientation={orientation} />}
+      <Dialog
+        open={promotion.length > 0}
+        onOpenChange={open => {
+          if (!open) setPromotion([]);
+        }}>
+        <DialogContent>
+          <DialogTitle>Promote pawn</DialogTitle>
+          <div className="cd-promote">
+            {promotion.map(
+              move =>
+                move.promotion && (
+                  <button
+                    key={move.uci}
+                    aria-label={`Promote to ${move.promotion}`}
+                    onClick={() => submit(move)}>
+                    <PieceIcon color={position.turn} role={move.promotion} />
+                  </button>
+                )
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
 
-*/
+function HintArrow({
+  move,
+  orientation
+}: {
+  move: Described;
+  orientation: Color;
+}) {
+  const order = orientation === "white" ? squares : flippedSquares;
+  const from = order.indexOf(move.from);
+  const to = order.indexOf(moveTarget(move));
+  const x = (from % 8) + 0.5,
+    y = Math.floor(from / 8) + 0.5;
+  const dx = (to % 8) + 0.5 - x,
+    dy = Math.floor(to / 8) + 0.5 - y;
+  const length = Math.hypot(dx, dy);
+  return (
+    <svg className="cd-arrow" viewBox="0 0 8 8" aria-hidden>
+      <g
+        transform={`translate(${x} ${y}) rotate(${(Math.atan2(dy, dx) * 180) / Math.PI})`}>
+        <path
+          d={`M.24 -.06 H${length - 0.42} v-.13 L${length - 0.12} 0 l-.3 .19 v-.13 H.24 Z`}
+        />
+      </g>
+    </svg>
+  );
+}

@@ -21,10 +21,7 @@ catalogs:
   biome:
     "@biomejs/biome": ^2.6.11
   bui:
-    "@base-ui/react": ^1.9.0
-  chess:
-    chess.js: ^1.4.0
-    chessground: ^9.2.1
+    "@base-ui/react": ^1.10.0
   clsx:
     clsx: ^2.1.1
   cmdk:
@@ -51,6 +48,7 @@ catalogs:
     d3-geo: ^3.1.2
     d3-scale: ^4.0.3
   dd:
+    "@d0paminedriven/chessdown-wasm": ^0.1.0
     "@d0paminedriven/mimedown-wasm": ^0.18.0
     "@d0paminedriven/chess-icons": ^1.0.1
     "@d0paminedriven/fs": ^12.18.0
@@ -68,16 +66,6 @@ catalogs:
     embla-carousel: ^8.6.0
     embla-carousel-auto-scroll: ^8.6.0
     embla-carousel-react: ^8.6.0
-  eslint:
-    "@eslint/compat": ^2.1.1
-    "@eslint/config-helpers": ^0.7.0
-    "@eslint/js": ^10.0.1
-    eslint: ^10.17.0
-    eslint-plugin-import: ^2.32.0
-    eslint-plugin-import-x: ^4.20.3
-    eslint-plugin-jsx-a11y: ^6.10.2
-    eslint-plugin-react: ^7.37.5
-    eslint-plugin-react-hooks: ^7.1.1
   fflate:
     fflate: ^0.8.4
   geist:
@@ -86,15 +74,13 @@ catalogs:
     "@types/geojson": ^7946.0.16
     geojson: ^0.5.0
   glob:
-    glob: ^15.0.8
+    glob: ^15.0.9
   gtag:
     "@types/gtag.js": ^0.0.20
   hast:
     hast-util-sanitize: ^5.0.2
   iso-3166-1:
     iso-3166-1: ^2.1.1
-  jiti:
-    jiti: ^2.7.0
   jose:
     jose: ^6.3.1
   jsdom:
@@ -127,8 +113,6 @@ catalogs:
   napi:
     "@napi-rs/canvas": ^1.2.1
   next:
-    "@next/eslint-plugin-next": ^16.5.3
-    eslint-config-next: ^16.5.3
     next: ^16.5.3
     next-themes: ^0.4.6
   node:
@@ -137,6 +121,9 @@ catalogs:
     nodemon: ^3.1.14
   nyc:
     nyc: ^18.0.0
+  ox:
+    oxlint: ^1.98.0
+    oxfmt: ^0.83.0
   p-limit:
     p-limit: ^7.3.3
   pg:
@@ -219,7 +206,7 @@ catalogs:
     remark-rehype: ^11.1.2
   rolldown:
     rolldown: ^1.5.1
-    rolldown-plugin-dts: ^0.31.2
+    rolldown-plugin-dts: ^0.31.3
     rolldown-plugin-wasm: ^0.3.3
   sb:
     "@storybook/react": ^11.0.7
@@ -246,7 +233,7 @@ catalogs:
   swr:
     swr: ^2.5.1
   tanstack:
-    "@tanstack/react-virtual": ^3.15.3
+    "@tanstack/react-virtual": ^3.15.4
   three:
     "@types/three": ^0.187.0
     three: ^0.187.0
@@ -260,12 +247,10 @@ catalogs:
   ts:
     typescript: ^7.1.2
   tsdown:
-    tsdown: ^0.23.10
-    "@tsdown/css": ^0.23.10
-  tseslint:
-    typescript-eslint: ^8.76.0
+    tsdown: ^0.23.11
+    "@tsdown/css": ^0.23.11
   tsrs:
-    tsrs: ^7.1.0-rc.5
+    tsrs: ^7.1.0
   tslib:
     tslib: ^2.9.1
   tsx:
@@ -295,8 +280,8 @@ catalogs:
     wait-on: ^9.5.1
   vercel:
     "@vercel/analytics": ^2.0.1
-    "@vercel/blob": ^2.9.0
-    "@vercel/functions": ^4.0.4
+    "@vercel/blob": ^3.0.0
+    "@vercel/functions": ^4.0.5
     "@vercel/speed-insights": ^2.1.1
   vfile:
     vfile: ^6.0.3
@@ -311,7 +296,7 @@ catalogs:
     "@types/webxr": ^0.5.24
   ws:
     "@types/ws": ^8.18.2
-    ws: ^8.23.3
+    ws: ^8.23.4
   yaml:
     yaml: ^2.9.1
 

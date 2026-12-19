@@ -1,0 +1,56 @@
+{
+  "name": "@portfolio/oxlint",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "sideEffects": false,
+  "files": [
+    "dist/**/*.{js,cjs,mjs,d.ts,d.cts,d.mts}"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "typesVersions": {
+      "*": {
+        "*": [
+          "dist/index.d.ts"
+        ]
+      }
+    }
+  },
+  "typesVersions": {
+    "*": {
+      "*": [
+        "dist/index.d.ts"
+      ]
+    }
+  },
+  "source": "index.ts",
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "license": "BUSL-1.1",
+  "scripts": {
+    "build": "tsdown",
+    "lint": "oxlint",
+    "clean": "git clean -xdf .cache .turbo node_modules",
+    "format": "oxfmt --check . --ignore-path ../../.gitignore",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@d0paminedriven/fs": "catalog:dd",
+    "eslint-plugin-turbo": "catalog:turbo",
+    "oxlint": "catalog:ox"
+  },
+  "devDependencies": {
+    "@portfolio/tsconfig": "workspace:*",
+    "@types/node": "catalog:node",
+    "oxfmt": "catalog:ox",
+    "tsdown": "catalog:tsdown",
+    "tslib": "catalog:tslib",
+    "tsrs": "catalog:tsrs",
+    "tsx": "catalog:tsx",
+    "typescript": "catalog:ts"
+  }
+}

@@ -9,12 +9,9 @@ export async function generateStaticParams() {
   });
 }
 
-export async function generateMetadata({
-  params
-}: InferGSPRT<typeof generateStaticParams>) {
-  const { country } = await params;
+export function generateMetadata() {
   return {
-    title: country
+    title: "Play Chess960"
   } satisfies Metadata;
 }
 

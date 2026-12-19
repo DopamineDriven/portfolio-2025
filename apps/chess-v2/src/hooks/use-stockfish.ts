@@ -52,16 +52,19 @@ export function useStockfishSource() {
 
 export function useStockfish(
   url: string | null,
-  fen: string | null,
+  position: string | null,
   skill: number,
   limit: SearchLimit,
-  onResult: (result: SearchResult) => void
+  onResult: (result: SearchResult) => void,
+  revision?: number
 ) {
   const engine = useRef<Engine | null>(null);
   const [failed, setFailed] = useState(false);
-  const complete = useEffectEvent((position: string, result: SearchResult) => {
-    if (position === fen) onResult(result);
-  });
+  const complete = useEffectEvent(
+    (target: string, expected: number | undefined, result: SearchResult) => {
+      if (target === position && expected === revision) onResult(result);
+    }
+  );
 
   useEffect(() => {
     if (!url || failed) return;
@@ -79,14 +82,14 @@ export function useStockfish(
   }, [url, failed]);
 
   useEffect(() => {
-    if (!url || !fen || failed) return;
+    if (!url || !position || failed) return;
     return engine.current?.search({
-      fen,
+      position,
       skill,
       limit,
-      complete: result => complete(fen, result)
+      complete: result => complete(position, revision, result)
     });
-  }, [url, fen, skill, limit, failed]);
+  }, [url, position, revision, skill, limit, failed]);
 
   return { failed, retry: () => setFailed(false) };
 }

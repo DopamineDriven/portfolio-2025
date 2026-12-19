@@ -1,195 +1,137 @@
 "use client";
 
-import type { StockfishMode } from "@/types/chess";
-import type { ChessColor } from "@/utils/chess-types";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useGame } from "@/contexts/game-context";
-import { cn } from "@/lib/utils";
-import { Button } from "@/ui/atoms/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle
-} from "@/ui/atoms/dialog";
-import { BlackKing, PlayAsRandom, WhiteKing } from "@/ui/chess-vectors";
-import { Crown } from "lucide-react";
+import { stockfishDifficulty } from "@/types/chess";
+import { PieceIcon } from "@/ui/chessboard";
+import { CircleDashed, Dices, Grid2X2, Play, Shuffle } from "lucide-react";
 
-interface GameSettingsProps {
-  onStartAction: (settings: {
-    playerColor: ChessColor | "random";
-    mode: StockfishMode;
-    soundEnabled: boolean;
-  }) => void;
-  open: boolean;
-  onOpenChangeAction: (open: boolean) => void;
-  allowClose: boolean;
-}
+const title = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
 
-export default function GameSettings({
-  onStartAction,
-  open,
-  onOpenChangeAction,
-  allowClose
-}: GameSettingsProps) {
-  const { playerColor, mode, isSoundEnabled, setIsSoundEnabled } = useGame();
-  const [selectedColor, setSelectedColor] = useState<ChessColor | "random">(
-    playerColor
-  );
-  const [selectedMode, setSelectedMode] = useState<StockfishMode>(mode);
+const modes = {
+  friendly: "Ask for hints and take back moves.",
+  assisted: "See the best move on every turn.",
+  challenge: "Play without hints, evaluation or takebacks."
+};
 
-  const handleStart = () => {
-    onStartAction({
-      playerColor: selectedColor,
-      mode: selectedMode,
-      soundEnabled: isSoundEnabled
-    });
-  };
+export default function GameSettings() {
+  const { snapshot, settings, setSettings, busy, begin, setup } = useGame();
+  const [draft, setDraft] = useState<string | null>(null);
+  const value = draft ?? snapshot?.startId?.toString() ?? "";
+  const valid = /^\d{1,3}$/.test(value) && Number(value) < 960;
+  const pending = Number(value) !== snapshot?.startId;
+  useEffect(() => {
+    if (!snapshot || busy || !pending || !valid) return;
+    const timer = setTimeout(() => void setup(Number(value)), 250);
+    return () => clearTimeout(timer);
+  }, [busy, pending, setup, snapshot, valid, value]);
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={allowClose ? onOpenChangeAction : undefined}>
-      <DialogContent
-        className="bg-gray-900 text-white sm:max-w-md"
-        aria-describedby="dialog-description">
-        <p id="dialog-description" className="sr-only">
-          Choose your chess game settings including player color and difficulty
-          level
-        </p>
-        <DialogHeader>
-          <DialogTitle className="text-center text-2xl font-bold">
-            Game Settings
-          </DialogTitle>
-        </DialogHeader>
-        <div className="space-y-6">
+    <aside className="cd-panel cd-setup" aria-label="Game settings">
+      <div className="cd-row">
+        <h1>New game</h1>
+        <span className="cd-badge">
+          <Grid2X2 size={15} />
+          Chess960
+        </span>
+      </div>
+      <div className="cd-setting">
+        <label htmlFor="start">
+          Starting position <span>0–959</span>
+        </label>
+        <div className="cd-start">
           <div>
-            <h3 className="mb-3 text-lg font-semibold">I play as:</h3>
-            <div className="flex justify-center gap-4">
-              <Button
-                size="random"
-                variant="outline"
-                aria-label="Play as white"
-                onClick={() => setSelectedColor("white")}
-                className={cn(
-                  `h-16 w-16`,
-                  selectedColor === "white"
-                    ? "ring-2 ring-white ring-offset-2 ring-offset-gray-900"
-                    : ""
-                )}>
-                <WhiteKing className="h-16 w-16" />
-              </Button>
-              <Button
-                size="random"
-                variant="outline"
-                aria-label="Play as random"
-                onClick={() => setSelectedColor("random")}
-                className={cn(
-                  `h-16 w-16`,
-                  selectedColor === "random"
-                    ? "ring-2 ring-white ring-offset-2 ring-offset-gray-900"
-                    : ""
-                )}>
-                <PlayAsRandom className="h-16 w-16 object-cover" />
-              </Button>
-              <Button
-                size="random"
-                variant="outline"
-                aria-label="Play as black"
-                onClick={() => setSelectedColor("black")}
-                className={cn(
-                  `h-16 w-16`,
-                  selectedColor === "black"
-                    ? "ring-2 ring-white ring-offset-2 ring-offset-gray-900"
-                    : ""
-                )}>
-                <BlackKing className="h-16 w-16" />
-              </Button>
-            </div>
+            <span>#</span>
+            <input
+              id="start"
+              disabled={!snapshot}
+              aria-label="Starting position"
+              aria-invalid={draft !== null && !valid}
+              inputMode="numeric"
+              maxLength={3}
+              value={value}
+              onFocus={event => event.target.select()}
+              onChange={event => setDraft(event.target.value)}
+            />
           </div>
-
-          <div className="space-y-4">
-            <button
-              onClick={() => setSelectedMode("challenge")}
-              className={cn(
-                `w-full rounded-lg p-4 text-left transition`,
-                selectedMode === "challenge"
-                  ? "bg-green-600"
-                  : "bg-gray-800 hover:bg-gray-700"
-              )}>
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-xl font-bold">Challenge</h3>
-                  <p className="text-gray-300">No help of any kind</p>
-                </div>
-                <div className="flex gap-1">
-                  <Crown className="h-6 w-6 fill-current text-yellow-400" />
-                  <Crown className="h-6 w-6 fill-current text-yellow-400" />
-                  <Crown className="h-6 w-6 fill-current text-yellow-400" />
-                </div>
-              </div>
-            </button>
-
-            <button
-              onClick={() => setSelectedMode("friendly")}
-              className={cn(
-                `w-full rounded-lg p-4 text-left transition`,
-                selectedMode === "friendly"
-                  ? "bg-green-600"
-                  : "bg-gray-800 hover:bg-gray-700"
-              )}>
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-xl font-bold">Friendly</h3>
-                  <p className="text-gray-300">Hints & takebacks allowed</p>
-                </div>
-                <div className="flex gap-1">
-                  <Crown className="h-6 w-6 fill-current text-yellow-400" />
-                  <Crown className="h-6 w-6 fill-current text-yellow-400" />
-                </div>
-              </div>
-            </button>
-
-            <button
-              onClick={() => setSelectedMode("assisted")}
-              className={cn(
-                `w-full rounded-lg p-4 text-left transition`,
-                selectedMode === "assisted"
-                  ? "bg-green-600"
-                  : "bg-gray-800 hover:bg-gray-700"
-              )}>
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-xl font-bold">Assisted</h3>
-                  <p className="text-gray-300">All the tools available</p>
-                </div>
-                <div className="flex gap-1">
-                  <Crown className="h-6 w-6 fill-current text-yellow-400" />
-                </div>
-              </div>
-            </button>
-          </div>
-          <div className="mb-4 flex items-center justify-between">
-            <span>Sound Effects</span>
-            <button
-              onClick={() => setIsSoundEnabled(!isSoundEnabled)}
-              className={`h-6 w-12 rounded-full ${
-                isSoundEnabled ? "bg-green-600" : "bg-gray-400"
-              } transition-colors duration-200 ease-in-out focus:outline-hidden`}>
-              <span
-                className={`mt-1 ml-1 block h-4 w-4 rounded-full bg-white transition-transform duration-200 ease-in-out ${
-                  isSoundEnabled ? "translate-x-6 transform" : ""
-                }`}
-              />
-            </button>
-          </div>
-          <Button
-            onClick={handleStart}
-            className="h-14 w-full bg-green-600 text-xl font-bold hover:bg-green-700">
-            Play
-          </Button>
+          <button
+            className="cd-secondary"
+            onClick={() => {
+              setDraft(null);
+              void setup();
+            }}
+            disabled={!snapshot || busy}>
+            <Shuffle size={17} />
+            Shuffle
+          </button>
         </div>
-      </DialogContent>
-    </Dialog>
+      </div>
+      <fieldset className="cd-setting">
+        <legend>Play as</legend>
+        <div className="cd-choices">
+          {(["white", "random", "black"] as const).map(color => (
+            <button
+              key={color}
+              aria-label={`Play as ${color}`}
+              aria-pressed={settings.color === color}
+              onClick={() => setSettings({ ...settings, color })}>
+              {color === "random" ? (
+                <Dices size={19} />
+              ) : (
+                <PieceIcon color={color} role="king" />
+              )}
+              {color}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset className="cd-setting">
+        <legend>Difficulty</legend>
+        <div className="cd-choices cd-difficulty">
+          {(["beginner", "intermediate", "expert"] as const).map(
+            (difficulty, index) => (
+              <button
+                key={difficulty}
+                aria-pressed={settings.difficulty === difficulty}
+                onClick={() => setSettings({ ...settings, difficulty })}>
+                <span className="cd-signal" aria-hidden>
+                  {[0, 1, 2].map(bar => (
+                    <i key={bar} data-lit={bar <= index} />
+                  ))}
+                </span>
+                {title(difficulty)}
+                <small>Level {stockfishDifficulty[difficulty]}</small>
+              </button>
+            )
+          )}
+        </div>
+      </fieldset>
+      <fieldset className="cd-setting">
+        <legend>Game mode</legend>
+        <div className="cd-choices cd-modes">
+          {(["friendly", "assisted", "challenge"] as const).map(mode => (
+            <button
+              key={mode}
+              aria-pressed={settings.mode === mode}
+              onClick={() => setSettings({ ...settings, mode })}>
+              {title(mode)}
+            </button>
+          ))}
+        </div>
+        <p aria-live="polite">{modes[settings.mode]}</p>
+      </fieldset>
+      <button
+        className="cd-primary cd-play"
+        aria-label="Play"
+        disabled={!snapshot || pending || busy || !valid}
+        onClick={begin}>
+        {busy || !snapshot ? (
+          <CircleDashed className="cd-spin" />
+        ) : (
+          <Play size={19} fill="currentColor" />
+        )}
+        Play
+      </button>
+    </aside>
   );
 }

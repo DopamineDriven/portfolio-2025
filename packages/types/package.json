@@ -41,7 +41,7 @@
   "scripts": {
     "build": "tsdown",
     "dev": "pnpm build",
-    "lint": "eslint",
+    "lint": "oxlint",
     "format": "prettier --write \"src/**/*.{ts,cts,mts,js,mjs,cjs,json,yaml,yml}\" --ignore-unknown --cache",
     "clean": "git clean -xdf .turbo dist node_modules",
     "pregen:media": "tsx src/codegen/index.ts --target video",
@@ -56,20 +56,18 @@
     "dotenv": "catalog:dotenv"
   },
   "devDependencies": {
-    "@portfolio/eslint-config": "workspace:*",
+    "@portfolio/oxlint": "workspace:*",
     "@portfolio/prettier-config": "workspace:*",
     "@portfolio/tsconfig": "workspace:*",
     "@types/node": "catalog:node",
     "tsrs": "catalog:tsrs",
     "dotenv-expand": "catalog:dotenv",
-    "eslint": "catalog:eslint",
-    "jiti": "catalog:jiti",
+    "oxlint": "catalog:ox",
     "prettier": "catalog:prettier",
     "tsdown": "catalog:tsdown",
     "tslib": "catalog:tslib",
     "tsx": "catalog:tsx",
-    "typescript": "catalog:ts",
-    "typescript-eslint": "catalog:tseslint"
+    "typescript": "catalog:ts"
   },
   "prettier": "@portfolio/prettier-config"
 }

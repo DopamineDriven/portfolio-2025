@@ -15,7 +15,7 @@
         "index.d.ts",
         "global.d.ts",
         "next-env.d.ts",
-        "eslint.config.ts",
+        "oxlint.config.ts",
         "postcss.config.ts",
         "next.config.ts"
       ]

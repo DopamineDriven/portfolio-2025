@@ -13,7 +13,7 @@
     "typegen": "next typegen",
     "format": "prettier --write \"**/*.{ts,tsx,cts,mts,js,jsx,mjs,cjs,json,yaml,yml,css,html,md,mdx,graphql,gql}\" --ignore-unknown --cache",
     "start": "next start",
-    "lint": "eslint",
+    "lint": "oxlint",
     "test:e2e": "playwright test"
   },
   "dependencies": {
@@ -38,7 +38,7 @@
     "@csstools/postcss-oklab-function": "catalog:css",
     "@d0paminedriven/fs": "catalog:dd",
     "@playwright/test": "catalog:pw",
-    "@portfolio/eslint-config": "workspace:*",
+    "@portfolio/oxlint": "workspace:*",
     "@portfolio/prettier-config": "workspace:*",
     "@portfolio/tsconfig": "workspace:*",
     "@portfolio/types": "workspace:*",
@@ -62,8 +62,7 @@
     "dotenv": "catalog:dotenv",
     "dotenv-cli": "catalog:dotenv",
     "dotenv-expand": "catalog:dotenv",
-    "eslint": "catalog:eslint",
-    "jiti": "catalog:jiti",
+    "oxlint": "catalog:ox",
     "postcss": "catalog:styles",
     "postcss-load-config": "catalog:styles",
     "prettier": "catalog:prettier",
@@ -76,7 +75,6 @@
     "tsx": "catalog:tsx",
     "tw-animate-css": "catalog:tw",
     "typescript": "catalog:ts",
-    "typescript-eslint": "catalog:tseslint",
     "yaml": "catalog:yaml"
   }
 }

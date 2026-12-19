@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import Script from "next/script";
-import { GameProvider } from "@/contexts/game-context";
 import {
   BasisGrotesqueProBlack,
   BasisGrotesqueProBlackItalic,
@@ -25,7 +24,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 export const viewport = {
   colorScheme: "normal",
   userScalable: true,
-  themeColor: "#1f2937",
+  themeColor: "#111518",
   viewportFit: "auto",
   initialScale: 1,
   width: "device-width"
@@ -41,7 +40,8 @@ export const metadata = {
     google: "WiuGYHLPegAsEoxCa_7DGSsG6tB_AU9D822XBPNxtpI",
     yandex: "21899ba30af26d68"
   },
-  description: "Elevate your Game - play against Stockfish",
+  description:
+    "Play Chess960 against Stockfish with local move hints and position analysis.",
   authors: [{ name: "Andrew Ross", url: "https://github.com/DopamineDriven" }],
   creator: "Andrew Ross",
   appleWebApp: {
@@ -54,11 +54,13 @@ export const metadata = {
     title: "Next Chess Bot",
     creator: "@Dopamine_Driven",
     creatorId: "989610823105568769",
-    description: "Elevate your Game - play against Stockfish"
+    description:
+      "Play Chess960 against Stockfish with local move hints and position analysis."
   },
   openGraph: {
     title: "Next Chess Bot",
-    description: "Elevate your Game - play against Stockfish",
+    description:
+      "Play Chess960 against Stockfish with local move hints and position analysis.",
     url: getSiteUrl(process.env.NODE_ENV),
     siteName: "Next Chess Bot",
     locale: "en_US",
@@ -149,13 +151,7 @@ export default function RootLayout({
         inter.variable
       )}>
       <body className={inter.className}>
-        <GameProvider
-          initialColor="white"
-          initialDifficulty="beginner"
-          initialMode="friendly"
-          soundEnabled={true}>
-          <main className="font-basis-grotesque-pro-regular">{children}</main>
-        </GameProvider>
+        <main>{children}</main>
         <Analytics />
       </body>
       <Script
